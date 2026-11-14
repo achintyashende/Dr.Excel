@@ -268,12 +268,12 @@ export default function MonthlyReportForm() {
       return
     }
 
-    // If leaving Tab 3 or attempting to skip past Tab 3:
-    if (activeTab === 2 || (activeTab < 2 && targetIdx > 2)) {
+    // If attempting to navigate past Tab 3 (to Tab 4, 5, or 6):
+    if (targetIdx >= 3) {
       if (!isStudentsExaminedMatch) {
         setToast({
           type: 'error',
-          message: `Cannot proceed: Students Examined in Tab 3 (${schoolStudentsTotal}) does not match Tab 2 (${opdStudentsExamined}).`,
+          message: `Cannot proceed: Students Examined in Tab 3 (${schoolStudentsTotal}) does not match Tab 2 (${opdStudentsExamined}). Total of Male + Female must equal ${opdStudentsExamined}.`,
         })
         setActiveTab(2)
         return
@@ -281,7 +281,7 @@ export default function MonthlyReportForm() {
       if (!isStudentsWithReMatch) {
         setToast({
           type: 'error',
-          message: `Cannot proceed: Refraction total in Tab 3 (${schoolRefractionTotal}) does not match Tab 2 (${opdStudentsWithRe}).`,
+          message: `Cannot proceed: Refraction total in Tab 3 (${schoolRefractionTotal}) does not match Tab 2 (${opdStudentsWithRe}). Total of Male + Female must equal ${opdStudentsWithRe}.`,
         })
         setActiveTab(2)
         return
@@ -290,18 +290,10 @@ export default function MonthlyReportForm() {
 
     // If attempting to go to Tab 6 (Review & Final Submit):
     if (targetIdx === 5) {
-      if (!isStudentsExaminedMatch || !isStudentsWithReMatch) {
-        setToast({
-          type: 'error',
-          message: 'Cannot proceed: Counts between Tab 2 (OPD) and Tab 3 (School Report) must match.',
-        })
-        setActiveTab(2)
-        return
-      }
       if (!isTab5RecordsMatch) {
         setToast({
           type: 'error',
-          message: `Cannot proceed: Sheet 5 has ${studentRecordsCount} record(s), but must have ${opdStudentsExamined} to match Students Examined.`,
+          message: `Cannot proceed: Sheet 5 has ${studentRecordsCount} student record(s), but must have ${opdStudentsExamined} to match Students Examined from Tab 2.`,
         })
         setActiveTab(4)
         return
@@ -485,7 +477,7 @@ export default function MonthlyReportForm() {
           return (
             <button
               key={idx}
-              onClick={() => setActiveTab(idx)}
+              onClick={() => handleTabClick(idx)}
               className={`py-3 px-3.5 font-semibold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all flex items-center gap-1.5 ${
                 activeTab === idx
                   ? isReview
@@ -737,6 +729,15 @@ export default function MonthlyReportForm() {
                       <span>Total Students:</span>
                       <span>{schoolStudentsTotal}</span>
                     </div>
+                    {isStudentsExaminedMatch ? (
+                      <p className="text-xs font-medium text-emerald-600 flex items-center gap-1">
+                        <CheckCircle2 size={13} /> Matches Tab 2 ({opdStudentsExamined})
+                      </p>
+                    ) : (
+                      <p className="text-xs font-medium text-amber-700 flex items-center gap-1">
+                        <AlertCircle size={13} className="shrink-0" /> Must match Tab 2 Students Examined ({opdStudentsExamined})
+                      </p>
+                    )}
                   </div>
 
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-3">
@@ -757,8 +758,38 @@ export default function MonthlyReportForm() {
                       <span>Total Refraction:</span>
                       <span>{schoolRefractionTotal}</span>
                     </div>
+                    {isStudentsWithReMatch ? (
+                      <p className="text-xs font-medium text-emerald-600 flex items-center gap-1">
+                        <CheckCircle2 size={13} /> Matches Tab 2 ({opdStudentsWithRe})
+                      </p>
+                    ) : (
+                      <p className="text-xs font-medium text-amber-700 flex items-center gap-1">
+                        <AlertCircle size={13} className="shrink-0" /> Must match Tab 2 Students with RE ({opdStudentsWithRe})
+                      </p>
+                    )}
                   </div>
                 </div>
+
+                {(!isStudentsExaminedMatch || !isStudentsWithReMatch) && (
+                  <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-xl text-xs text-amber-800 flex items-start gap-2">
+                    <AlertCircle size={15} className="text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-amber-900 mb-0.5">Counts must match Tab 2 before proceeding:</p>
+                      <ul className="list-disc list-inside space-y-0.5 text-slate-700">
+                        {!isStudentsExaminedMatch && (
+                          <li>
+                            Students Examined: Tab 3 total is <strong>{schoolStudentsTotal}</strong>, but Tab 2 is <strong>{opdStudentsExamined}</strong>.
+                          </li>
+                        )}
+                        {!isStudentsWithReMatch && (
+                          <li>
+                            Students with Refraction: Tab 3 total is <strong>{schoolRefractionTotal}</strong>, but Tab 2 is <strong>{opdStudentsWithRe}</strong>.
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -875,6 +906,37 @@ export default function MonthlyReportForm() {
                   <p className="text-xs text-slate-500">
                     Step 5 of 5 • Individual student spectacle prescriptions and examination records ({students.length} students registered)
                   </p>
+                </div>
+
+                {/* Status Bar */}
+                <div
+                  className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium ${
+                    isTab5RecordsMatch
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                      : 'bg-amber-50 border-amber-200 text-amber-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {isTab5RecordsMatch ? (
+                      <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+                    ) : (
+                      <AlertCircle size={16} className="text-amber-600 shrink-0" />
+                    )}
+                    <span>
+                      {isTab5RecordsMatch
+                        ? `All ${opdStudentsExamined} student records added. Figure matches Tab 2 Students Examined!`
+                        : `Total student records: ${studentRecordsCount} of ${opdStudentsExamined} required. Total records must equal ${opdStudentsExamined} (Tab 2 Students Examined) before proceeding.`}
+                    </span>
+                  </div>
+                  <span
+                    className={`font-bold px-2.5 py-1 rounded-full text-xs shrink-0 self-start sm:self-auto ${
+                      isTab5RecordsMatch
+                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                        : 'bg-amber-100 text-amber-800 border border-amber-300'
+                    }`}
+                  >
+                    {studentRecordsCount} / {opdStudentsExamined} records
+                  </span>
                 </div>
 
                 {!isLocked && (
