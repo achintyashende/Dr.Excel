@@ -5,6 +5,7 @@ import {
   getCampProgramme,
   getAchievement,
   getPeriods,
+  getActivePeriod,
 } from '../services/api'
 import Toast from '../components/Toast'
 import StatusBadge from '../components/StatusBadge'
@@ -30,8 +31,8 @@ const TABS = [
 ]
 
 export default function ExcelExport() {
-  const [month, setMonth] = useState(4)
-  const [year, setYear] = useState(2026)
+  const [month, setMonth] = useState(new Date().getMonth() + 1)
+  const [year, setYear] = useState(new Date().getFullYear())
   const [activeTab, setActiveTab] = useState(0)
 
   // Data states
@@ -48,6 +49,21 @@ export default function ExcelExport() {
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
   ]
+
+  useEffect(() => {
+    async function initActivePeriod() {
+      try {
+        const res = await getActivePeriod()
+        if (res.data && res.data.month && res.data.year) {
+          setMonth(res.data.month)
+          setYear(res.data.year)
+        }
+      } catch (e) {
+        // keep current date default
+      }
+    }
+    initActivePeriod()
+  }, [])
 
   useEffect(() => {
     loadAllPreviewData()
@@ -165,6 +181,31 @@ export default function ExcelExport() {
     { schEx: 0, stM: 0, stF: 0, refM: 0, refF: 0 }
   )
 
+  // Sheet 4 Calculations
+  const sheet4Totals = reports.reduce(
+    (acc, r) => {
+      const e = r.extension || {}
+      acc.preLt += Number(e.preVaLt636) || 0
+      acc.pre24 += Number(e.preVa624To636) || 0
+      acc.pre12 += Number(e.preVa612To624) || 0
+      acc.pre6 += Number(e.preVa66To612) || 0
+      acc.postLt += Number(e.postVaLt636) || 0
+      acc.post24 += Number(e.postVa624To636) || 0
+      acc.post12 += Number(e.postVa612To624) || 0
+      acc.post6 += Number(e.postVa66To612) || 0
+      acc.convLt += Number(e.convVaLt636) || 0
+      acc.conv24 += Number(e.convVa624To636) || 0
+      acc.conv12 += Number(e.convVa612To624) || 0
+      acc.conv6 += Number(e.convVa66To612) || 0
+      return acc
+    },
+    {
+      preLt: 0, pre24: 0, pre12: 0, pre6: 0,
+      postLt: 0, post24: 0, post12: 0, post6: 0,
+      convLt: 0, conv24: 0, conv12: 0, conv6: 0,
+    }
+  )
+
   const submittedCount = reports.filter((r) => r.status === 'SUBMITTED').length
 
   return (
@@ -205,8 +246,9 @@ export default function ExcelExport() {
               onChange={(e) => setYear(Number(e.target.value))}
               className="bg-transparent text-sm font-bold text-slate-800 outline-none cursor-pointer"
             >
-              <option value={2026}>2026</option>
-              <option value={2027}>2027</option>
+              {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i).map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
             </select>
           </div>
 
@@ -251,11 +293,10 @@ export default function ExcelExport() {
               <button
                 key={idx}
                 onClick={() => setActiveTab(idx)}
-                className={`px-3.5 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap rounded-t-xl transition-all border-b-2 ${
-                  activeTab === idx
-                    ? 'bg-white text-blue-600 border-blue-600 shadow-xs'
-                    : 'text-slate-500 border-transparent hover:text-slate-800'
-                }`}
+                className={`px-3.5 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap rounded-t-xl transition-all border-b-2 ${activeTab === idx
+                  ? 'bg-white text-blue-600 border-blue-600 shadow-xs'
+                  : 'text-slate-500 border-transparent hover:text-slate-800'
+                  }`}
               >
                 {tab}
               </button>
@@ -559,6 +600,23 @@ export default function ExcelExport() {
                           )
                         })}
                       </tbody>
+                      <tfoot className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300 text-center">
+                        <tr>
+                          <td colSpan="2" className="px-4 py-2.5 text-left border-r uppercase">TOTAL »»»</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.preLt}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.pre24}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.pre12}</td>
+                          <td className="px-2 py-2.5 border-r">{sheet4Totals.pre6}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.postLt}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.post24}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.post12}</td>
+                          <td className="px-2 py-2.5 border-r text-emerald-700">{sheet4Totals.post6}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.convLt}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.conv24}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.conv12}</td>
+                          <td className="px-2 py-2.5">{sheet4Totals.conv6}</td>
+                        </tr>
+                      </tfoot>
                     </table>
                   </div>
                 </div>

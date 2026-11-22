@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams, useNavigate } from 'react-router-dom'
 import {
   getMyReport,
+  getActivePeriod,
   savePatient40Plus,
   saveOpd,
   saveSchool,
@@ -46,8 +48,12 @@ const TABS = [
 ]
 
 export default function MonthlyReportForm() {
-  const [month, setMonth] = useState(4)
-  const [year, setYear] = useState(2026)
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const [month, setMonth] = useState(null)
+  const [year, setYear] = useState(null)
+  const [periodId, setPeriodId] = useState(null)
+  const [noActivePeriod, setNoActivePeriod] = useState(false)
   const [activeTab, setActiveTab] = useState(0)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -126,15 +132,55 @@ export default function MonthlyReportForm() {
   const isLocked = reportData?.status === 'SUBMITTED'
 
   useEffect(() => {
-    loadReport()
+    async function init() {
+      const paramMonth = parseInt(searchParams.get('month'), 10)
+      const paramYear = parseInt(searchParams.get('year'), 10)
+      if (
+        !isNaN(paramMonth) &&
+        paramMonth >= 1 &&
+        paramMonth <= 12 &&
+        !isNaN(paramYear) &&
+        paramYear >= 2000 &&
+        paramYear <= 2100
+      ) {
+        setMonth(paramMonth)
+        setYear(paramYear)
+        setNoActivePeriod(false)
+      } else {
+        try {
+          const res = await getActivePeriod()
+          if (res.data && res.data.month && res.data.year) {
+            setMonth(res.data.month)
+            setYear(res.data.year)
+            if (res.data.id) setPeriodId(res.data.id)
+            setNoActivePeriod(false)
+          } else {
+            setNoActivePeriod(true)
+            setLoading(false)
+          }
+        } catch (err) {
+          console.error(err)
+          setNoActivePeriod(true)
+          setLoading(false)
+        }
+      }
+    }
+    init()
+  }, [searchParams])
+
+  useEffect(() => {
+    if (month && year) {
+      loadReport(month, year)
+    }
   }, [month, year])
 
-  const loadReport = async () => {
+  const loadReport = async (m = month, y = year) => {
     try {
       setLoading(true)
-      const res = await getMyReport(month, year)
+      const res = await getMyReport(m, y)
       const rep = res.data
       setReportData(rep)
+      if (rep.periodId) setPeriodId(rep.periodId)
       if (rep.patient40Plus) setPatient40(rep.patient40Plus)
       if (rep.opd) setOpd(rep.opd)
       if (rep.school) setSchool(rep.school)
@@ -179,17 +225,36 @@ export default function MonthlyReportForm() {
 
   const hasValidationErrors = !isStudentsExaminedMatch || !isStudentsWithReMatch || !isTab5RecordsMatch
 
+  const resolvePeriodId = async () => {
+    if (periodId) return periodId
+    if (reportData?.periodId) return reportData.periodId
+    try {
+      const res = await getActivePeriod()
+      if (res.data?.id) {
+        setPeriodId(res.data.id)
+        return res.data.id
+      }
+    } catch (e) {
+      console.error('Failed to resolve period ID', e)
+    }
+    return null
+  }
+
   const saveCurrentTab = async () => {
     if (isLocked) return
-    const periodId = reportData?.reportId || 1
+    const targetPeriodId = await resolvePeriodId()
+    if (!targetPeriodId) {
+      setToast({ type: 'error', message: 'Unable to identify active reporting period' })
+      return
+    }
     if (activeTab === 0) {
-      await savePatient40Plus(periodId, patient40)
+      await savePatient40Plus(targetPeriodId, patient40)
     } else if (activeTab === 1) {
-      await saveOpd(periodId, opd)
+      await saveOpd(targetPeriodId, opd)
     } else if (activeTab === 2) {
-      await saveSchool(periodId, school)
+      await saveSchool(targetPeriodId, school)
     } else if (activeTab === 3) {
-      await saveExtension(periodId, extension)
+      await saveExtension(targetPeriodId, extension)
     }
   }
 
@@ -307,9 +372,13 @@ export default function MonthlyReportForm() {
   const handleAddStudent = async (e) => {
     e.preventDefault()
     if (!newStudent.studentName) return
-    const periodId = reportData?.reportId || 1
+    const targetPeriodId = await resolvePeriodId()
+    if (!targetPeriodId) {
+      setToast({ type: 'error', message: 'Unable to identify active reporting period' })
+      return
+    }
     try {
-      const res = await addStudentRecord(periodId, {
+      const res = await addStudentRecord(targetPeriodId, {
         ...newStudent,
         academicYear: `${year}-${String(year + 1).slice(-2)}`,
         recordMonth: `${year}-${String(month).padStart(2, '0')}-01`,
@@ -342,9 +411,10 @@ export default function MonthlyReportForm() {
 
   const handleDeleteStudent = async (studentId) => {
     if (isLocked) return
-    const periodId = reportData?.reportId || 1
+    const targetPeriodId = await resolvePeriodId()
+    if (!targetPeriodId) return
     try {
-      await deleteStudentRecord(periodId, studentId)
+      await deleteStudentRecord(targetPeriodId, studentId)
       setStudents(students.filter((s) => s.id !== studentId))
       setToast({ type: 'success', message: 'Student record removed' })
     } catch (err) {
@@ -391,27 +461,113 @@ export default function MonthlyReportForm() {
 
   // Final Submit of entire month across all 5 sheets
   const handleSubmit = async () => {
-    const periodId = reportData?.reportId || 1
+    const targetPeriodId = await resolvePeriodId()
+    if (!targetPeriodId) {
+      setToast({ type: 'error', message: 'Unable to identify active reporting period for submission' })
+      return
+    }
     try {
       setSaving(true)
       // Save all active tabs first
       await Promise.all([
-        savePatient40Plus(periodId, patient40),
-        saveOpd(periodId, opd),
-        saveSchool(periodId, school),
-        saveExtension(periodId, extension),
+        savePatient40Plus(targetPeriodId, patient40),
+        saveOpd(targetPeriodId, opd),
+        saveSchool(targetPeriodId, school),
+        saveExtension(targetPeriodId, extension),
       ])
       // Submit and lock
-      await submitReport(periodId)
+      await submitReport(targetPeriodId)
       setConfirmSubmitOpen(false)
-      setToast({ type: 'success', message: 'Entire monthly report submitted and locked successfully!' })
-      loadReport()
+      navigate('/dashboard', {
+        state: {
+          submittedSuccess: true,
+          message: `Monthly report for ${MONTHS[(month || 1) - 1]} ${year} was submitted and locked successfully!`
+        }
+      })
     } catch (err) {
       const errMsg = err.response?.data?.message || err.message || 'Failed to submit report'
       setToast({ type: 'error', message: errMsg })
     } finally {
       setSaving(false)
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent" />
+      </div>
+    )
+  }
+
+  if (noActivePeriod || !month || !year) {
+    return (
+      <div className="max-w-xl mx-auto my-16 bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4 shadow-sm">
+        <div className="w-14 h-14 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto">
+          <Lock size={26} />
+        </div>
+        <div>
+          <h2 className="text-xl font-bold text-slate-800">No Reporting Window Open</h2>
+          <p className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
+            The Senior Doctor has not opened a monthly reporting window yet. Doctors can only fill reports for the month opened by administration.
+          </p>
+        </div>
+        <div className="pt-2">
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-sm transition-colors"
+          >
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (isLocked) {
+    return (
+      <div className="max-w-xl mx-auto my-14 bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-6 shadow-sm">
+        <div className="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
+          <CheckCircle2 size={32} />
+        </div>
+        <div>
+          <span className="px-3.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
+            REPORT COMPLETED & LOCKED
+          </span>
+          <h2 className="text-2xl font-bold text-slate-800 mt-3">
+            Monthly Report for {MONTHS[(month || 1) - 1]} {year}
+          </h2>
+          <p className="text-sm text-slate-600 mt-2">
+            Submitted on {reportData?.submittedAt ? new Date(reportData.submittedAt).toLocaleDateString() : 'recently'}.
+          </p>
+        </div>
+
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-left text-sm text-amber-900 flex items-start gap-3">
+          <Lock size={18} className="text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-semibold text-amber-950">Editing is locked</p>
+            <p className="text-xs text-amber-800 leading-relaxed">
+              This report has been submitted and locked. If you need to make any corrections or edits, please ask the administrator (Senior Doctor <strong>K.H. Bhatkar</strong>) to reopen your return. Once reopened by the admin, you will be able to edit and resubmit it.
+            </p>
+          </div>
+        </div>
+
+        <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="px-6 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-medium rounded-xl text-sm transition-colors shadow-xs"
+          >
+            Back to Dashboard
+          </button>
+          <button
+            onClick={() => navigate('/report/history')}
+            className="px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-xl text-sm transition-colors"
+          >
+            View History
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -444,42 +600,14 @@ export default function MonthlyReportForm() {
         </div>
 
         <div className="flex items-center gap-3">
-          <select
-            value={month}
-            onChange={(e) => setMonth(Number(e.target.value))}
-            className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none"
-          >
-            {MONTHS.map((m, idx) => (
-              <option key={idx + 1} value={idx + 1}>
-                {m}
-              </option>
-            ))}
-          </select>
-          <select
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none"
-          >
-            <option value={2026}>2026</option>
-            <option value={2027}>2027</option>
-          </select>
+          <div className="flex items-center gap-2 px-3.5 py-2 bg-slate-100 text-slate-800 text-sm font-bold rounded-xl border border-slate-200/80 shadow-xs">
+            <Calendar size={16} className="text-blue-600" />
+            <span>{MONTHS[month - 1]} {year}</span>
+          </div>
 
           <StatusBadge status={reportData?.status || 'DRAFT'} />
         </div>
       </div>
-
-      {isLocked && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 text-amber-900 text-sm shadow-xs">
-          <Lock size={20} className="text-amber-600 shrink-0" />
-          <span>
-            This entire monthly report was submitted on{' '}
-            <strong>
-              {reportData.submittedAt ? new Date(reportData.submittedAt).toLocaleDateString() : 'earlier'}
-            </strong>{' '}
-            and is permanently locked. All 5 reporting categories are frozen. Contact Senior Doctor K.H. Bhatkar if any correction is needed.
-          </span>
-        </div>
-      )}
 
       {/* Step Indicator Tabs */}
       <div className="flex border-b border-slate-200 overflow-x-auto gap-1">
@@ -490,10 +618,10 @@ export default function MonthlyReportForm() {
               key={idx}
               onClick={() => handleTabClick(idx)}
               className={`py-3 px-3.5 font-semibold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all flex items-center gap-1.5 ${activeTab === idx
-                  ? isReview
-                    ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-xl'
-                    : 'border-blue-600 text-blue-700 bg-blue-50/40 rounded-t-xl'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? isReview
+                  ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-xl'
+                  : 'border-blue-600 text-blue-700 bg-blue-50/40 rounded-t-xl'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
             >
               {isReview && <Lock size={14} className="text-emerald-600" />}
@@ -921,8 +1049,8 @@ export default function MonthlyReportForm() {
                 {/* Status Bar */}
                 <div
                   className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium ${isTab5RecordsMatch
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-amber-50 border-amber-200 text-amber-800'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-amber-50 border-amber-200 text-amber-800'
                     }`}
                 >
                   <div className="flex items-center gap-2">
@@ -939,8 +1067,8 @@ export default function MonthlyReportForm() {
                   </div>
                   <span
                     className={`font-bold px-2.5 py-1 rounded-full text-xs shrink-0 self-start sm:self-auto ${isTab5RecordsMatch
-                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                        : 'bg-amber-100 text-amber-800 border border-amber-300'
+                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                      : 'bg-amber-100 text-amber-800 border border-amber-300'
                       }`}
                   >
                     {studentRecordsCount} / {opdStudentsExamined} records

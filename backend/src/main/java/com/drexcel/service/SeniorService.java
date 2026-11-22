@@ -44,7 +44,8 @@ public class SeniorService {
             int cataractSurgery = 0;
 
             if (period != null) {
-                Optional<MonthlyReport> reportOpt = monthlyReportRepository.findByDoctorIdAndPeriodId(doctor.getId(), period.getId());
+                Optional<MonthlyReport> reportOpt = monthlyReportRepository.findByDoctorIdAndPeriodId(doctor.getId(),
+                        period.getId());
                 if (reportOpt.isPresent()) {
                     MonthlyReport report = reportOpt.get();
                     status = report.getStatus().name();
@@ -72,8 +73,7 @@ public class SeniorService {
                     doctor.getWorkingStation(),
                     status,
                     opdCount,
-                    cataractSurgery
-            ));
+                    cataractSurgery));
         }
 
         return new DashboardSummary(doctors.size(), submittedCount, pendingCount, items);
@@ -82,7 +82,8 @@ public class SeniorService {
     @Transactional(readOnly = true)
     public List<MonthlyReportResponse> getAllReports(int month, int year) {
         ReportingPeriod period = reportingPeriodRepository.findByMonthAndYear(month, year)
-                .orElseThrow(() -> new ResourceNotFoundException("Reporting period not found for " + month + "/" + year));
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Reporting period not found for " + month + "/" + year));
 
         List<Doctor> doctors = doctorRepository.findAllByOrderByDisplayOrder();
         List<MonthlyReportResponse> responses = new ArrayList<>();
@@ -104,7 +105,8 @@ public class SeniorService {
         ReportingPeriod period = reportingPeriodRepository.findById(periodId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reporting period not found: " + periodId));
 
-        // Delete existing entries immediately and flush so deletes execute before new inserts
+        // Delete existing entries immediately and flush so deletes execute before new
+        // inserts
         campEntryRepository.deleteByPeriodId(periodId);
         campEntryRepository.flush();
 
@@ -128,13 +130,13 @@ public class SeniorService {
             campEntries.add(CampEntry.builder()
                     .period(period)
                     .dayNumber(day)
-                    .weekday(e.getWeekday() != null && !e.getWeekday().isBlank() ? e.getWeekday().toUpperCase() : "MONDAY")
+                    .weekday(e.getWeekday() != null && !e.getWeekday().isBlank() ? e.getWeekday().toUpperCase()
+                            : "MONDAY")
                     .hospitalName(e.getHospitalName())
                     .admissionDate(e.getAdmissionDate())
                     .surgeryDate(e.getSurgeryDate())
                     .surgeryLocation(e.getSurgeryLocation())
-                    .build()
-            );
+                    .build());
         }
 
         campEntryRepository.saveAll(campEntries);
@@ -204,8 +206,7 @@ public class SeniorService {
                     doctor.getWorkingStation(),
                     target,
                     achievement,
-                    percentage
-            ));
+                    percentage));
         }
 
         return items;
@@ -220,6 +221,7 @@ public class SeniorService {
         report.setSubmittedAt(null);
         monthlyReportRepository.save(report);
 
-        auditService.log(seniorUserId, "REOPEN_REPORT", "MONTHLY_REPORT", reportId, "Report reopened. Reason: " + reason);
+        auditService.log(seniorUserId, "REOPEN_REPORT", "MONTHLY_REPORT", reportId,
+                "Report reopened. Reason: " + reason);
     }
 }

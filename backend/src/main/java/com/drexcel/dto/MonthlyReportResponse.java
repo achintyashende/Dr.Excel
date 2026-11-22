@@ -8,6 +8,7 @@ import java.util.List;
  */
 public record MonthlyReportResponse(
         Long reportId,
+        Long periodId,
         Long doctorId,
         String doctorName,
         String workingStation,

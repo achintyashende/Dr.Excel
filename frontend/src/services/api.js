@@ -40,6 +40,7 @@ export const changePassword = (oldPassword, newPassword) =>
 
 // ─── Doctor APIs ─────────────────────────────────────────────────────
 export const getProfile = () => api.get('/doctor/profile')
+export const getActivePeriod = () => api.get('/doctor/active-period')
 
 export const getMyReport = (month, year) =>
   api.get('/doctor/reports', { params: { month, year } })

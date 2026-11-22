@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getDashboard, reopenReport } from '../services/api'
+import { getDashboard, reopenReport, getActivePeriod } from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 import Toast from '../components/Toast'
 import Modal from '../components/Modal'
@@ -8,8 +8,8 @@ import { Users, CheckCircle, Clock, Eye, RotateCcw, Filter } from 'lucide-react'
 
 export default function SeniorDashboard() {
   const navigate = useNavigate()
-  const [month, setMonth] = useState(4)
-  const [year, setYear] = useState(2026)
+  const [month, setMonth] = useState(new Date().getMonth() + 1)
+  const [year, setYear] = useState(new Date().getFullYear())
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -17,6 +17,21 @@ export default function SeniorDashboard() {
   const [toast, setToast] = useState(null)
   const [reopenTarget, setReopenTarget] = useState(null)
   const [reopenReason, setReopenReason] = useState('')
+
+  useEffect(() => {
+    async function initActivePeriod() {
+      try {
+        const res = await getActivePeriod()
+        if (res.data && res.data.month && res.data.year) {
+          setMonth(res.data.month)
+          setYear(res.data.year)
+        }
+      } catch (err) {
+        // keep current date default
+      }
+    }
+    initActivePeriod()
+  }, [])
 
   useEffect(() => {
     loadDashboard()
@@ -95,8 +110,9 @@ export default function SeniorDashboard() {
             onChange={(e) => setYear(Number(e.target.value))}
             className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 font-medium focus:ring-2 focus:ring-blue-500 outline-none"
           >
-            <option value={2026}>2026</option>
-            <option value={2027}>2027</option>
+            {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i).map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
           </select>
         </div>
       </div>

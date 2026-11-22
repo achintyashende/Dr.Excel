@@ -1,30 +1,39 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getMyReport, getProfile } from '../services/api'
+import { getMyReport, getProfile, getActivePeriod } from '../services/api'
 import StatusBadge from '../components/StatusBadge'
-import { FileText, History, Calendar, Stethoscope } from 'lucide-react'
+import { FileText, History, Calendar, Stethoscope, AlertCircle, CheckCircle2, Lock } from 'lucide-react'
 
 export default function DoctorDashboard() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [profile, setProfile] = useState(null)
   const [report, setReport] = useState(null)
+  const [activePeriod, setActivePeriod] = useState(null)
   const [loading, setLoading] = useState(true)
-
-  const now = new Date()
-  const currentMonth = now.getMonth() + 1
-  const currentYear = now.getFullYear()
+  const [successBanner, setSuccessBanner] = useState(location.state?.message || null)
 
   useEffect(() => {
     async function load() {
       try {
-        const [profileRes, reportRes] = await Promise.allSettled([
+        const [profileRes, periodRes] = await Promise.allSettled([
           getProfile(),
-          getMyReport(currentMonth, currentYear),
+          getActivePeriod(),
         ])
         if (profileRes.status === 'fulfilled') setProfile(profileRes.value.data)
-        if (reportRes.status === 'fulfilled') setReport(reportRes.value.data)
+
+        if (periodRes.status === 'fulfilled' && periodRes.value.data) {
+          const currentPeriod = periodRes.value.data
+          setActivePeriod(currentPeriod)
+          try {
+            const reportRes = await getMyReport(currentPeriod.month, currentPeriod.year)
+            setReport(reportRes.data)
+          } catch {
+            // report not started or failed
+          }
+        }
       } catch {
         // ignore
       } finally {
@@ -32,25 +41,27 @@ export default function DoctorDashboard() {
       }
     }
     load()
-  }, [currentMonth, currentYear])
+  }, [])
 
-  const monthName = new Date(currentYear, currentMonth - 1).toLocaleString(
-    'default',
-    { month: 'long' }
-  )
+  const monthName = activePeriod
+    ? new Date(activePeriod.year, activePeriod.month - 1).toLocaleString(
+        'default',
+        { month: 'long' }
+      )
+    : null
 
   const isSubmitted = report?.status === 'SUBMITTED'
 
   const stats = [
     {
       label: 'OPD Patients',
-      value: report?.opdData?.totalPatients ?? '—',
+      value: report?.opd?.opdPatientsExamined ?? '—',
       icon: Stethoscope,
       color: 'bg-blue-50 text-blue-700',
     },
     {
       label: 'Cataract Surgeries',
-      value: report?.opdData?.cataractSurgeries ?? '—',
+      value: report?.opd?.cataractSurgery ?? '—',
       icon: Stethoscope,
       color: 'bg-green-50 text-green-700',
     },
@@ -66,10 +77,26 @@ export default function DoctorDashboard() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
+      {/* Success Notification if redirected after submit */}
+      {successBanner && (
+        <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-5 py-4 rounded-xl flex items-center justify-between text-sm shadow-sm animate-fade-in">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
+            <span className="font-medium">{successBanner}</span>
+          </div>
+          <button
+            onClick={() => setSuccessBanner(null)}
+            className="text-emerald-700 hover:text-emerald-950 font-bold ml-3 text-xs px-2 py-1 rounded-md hover:bg-emerald-100 transition-colors"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Welcome */}
       <div>
         <h1 className="text-2xl font-bold text-slate-800">
-          Welcome, {user?.doctorName || user?.username} 
+          Welcome, {user?.doctorName || user?.username}
         </h1>
         <p className="text-slate-500 mt-1">
           Here's your reporting overview for the current period.
@@ -77,22 +104,76 @@ export default function DoctorDashboard() {
       </div>
 
       {/* Current Period */}
-      <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-              <Calendar size={20} className="text-blue-700" />
+      {activePeriod ? (
+        <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                <Calendar size={20} className="text-blue-700" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-800">
+                  {monthName} {activePeriod.year}
+                </h2>
+                <p className="text-sm text-slate-500">Active Monthly Reporting Window</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-semibold text-slate-800">
-                {monthName} {currentYear}
-              </h2>
-              <p className="text-sm text-slate-500">Current Reporting Period</p>
+            <StatusBadge status={report?.status || 'PENDING'} />
+          </div>
+        </div>
+      ) : (
+        <div className="bg-amber-50 rounded-xl border border-amber-200 p-6 shadow-sm">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
+                <AlertCircle size={20} className="text-amber-700" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-800">
+                  No Reporting Window Open
+                </h2>
+                <p className="text-sm text-amber-800">
+                  The administrator has not opened a reporting window yet.
+                </p>
+              </div>
+            </div>
+            <span className="px-3 py-1 bg-amber-200 text-amber-900 rounded-full text-xs font-bold">
+              WINDOW CLOSED
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Prominent Completion & Lock Notice when Submitted */}
+      {isSubmitted && (
+        <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-6 shadow-sm">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-700 mt-0.5">
+              <CheckCircle2 size={26} />
+            </div>
+            <div className="space-y-2 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-lg font-bold text-emerald-950">
+                  Report Completed & Locked
+                </h3>
+                <span className="px-3 py-0.5 bg-emerald-200 text-emerald-900 text-xs font-bold rounded-full">
+                  SUBMITTED
+                </span>
+              </div>
+              <p className="text-sm text-emerald-900">
+                Your monthly report for <strong>{monthName} {activePeriod?.year}</strong> was successfully submitted on{' '}
+                {report.submittedAt ? new Date(report.submittedAt).toLocaleDateString() : 'recently'}.
+              </p>
+              <div className="mt-3 p-3.5 bg-white/90 rounded-xl border border-emerald-200 text-xs text-slate-700 flex items-start gap-2.5">
+                <Lock size={16} className="text-amber-600 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">
+                  <strong>Need to make any edits or changes?</strong> The report is permanently locked once submitted. If any correction is required, please contact Senior Doctor / Admin (<strong>K.H. Bhatkar</strong>) to reopen your return. Once reopened by the admin, you will be able to edit and resubmit it.
+                </span>
+              </div>
             </div>
           </div>
-          <StatusBadge status={report?.status || 'PENDING'} />
         </div>
-      </div>
+      )}
 
       {/* Quick Stats */}
       {report && (
@@ -121,18 +202,26 @@ export default function DoctorDashboard() {
       )}
 
       {/* Actions */}
-      <div className="flex flex-wrap gap-3">
-        <button
-          onClick={() => navigate('/report')}
-          disabled={isSubmitted}
-          className="flex items-center gap-2 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-medium rounded-lg text-sm transition-colors"
-        >
-          <FileText size={18} />
-          {isSubmitted ? 'Report Submitted' : 'Fill Monthly Report'}
-        </button>
+      <div className="flex flex-wrap items-center gap-3">
+        {isSubmitted ? (
+          <div className="flex items-center gap-2 px-5 py-2.5 bg-emerald-100 text-emerald-900 font-bold rounded-xl text-sm border border-emerald-300 shadow-xs">
+            <CheckCircle2 size={18} className="text-emerald-700" />
+            Report Completed & Locked
+          </div>
+        ) : (
+          <button
+            onClick={() => navigate('/report')}
+            disabled={!activePeriod}
+            className="flex items-center gap-2 px-5 py-2.5 bg-blue-700 hover:bg-blue-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-medium rounded-xl text-sm transition-colors shadow-xs"
+          >
+            <FileText size={18} />
+            {!activePeriod ? 'Reporting Window Closed' : 'Fill Monthly Report'}
+          </button>
+        )}
+
         <button
           onClick={() => navigate('/report/history')}
-          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-lg text-sm transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-xl text-sm transition-colors"
         >
           <History size={18} />
           View History

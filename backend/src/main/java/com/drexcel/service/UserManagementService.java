@@ -287,13 +287,25 @@ public class UserManagementService {
 
     @Transactional
     public ReportingPeriod createPeriod(int month, int year) {
-        return reportingPeriodRepository.findByMonthAndYear(month, year)
-                .orElseGet(() -> reportingPeriodRepository.save(ReportingPeriod.builder()
+        // Enforce single active month: close any other currently open periods
+        List<ReportingPeriod> openPeriods = reportingPeriodRepository.findByStatus(ReportingPeriod.PeriodStatus.OPEN);
+        for (ReportingPeriod p : openPeriods) {
+            if (!(p.getMonth() == month && p.getYear() == year)) {
+                p.setStatus(ReportingPeriod.PeriodStatus.CLOSED);
+                p.setCloseDate(LocalDate.now());
+                reportingPeriodRepository.save(p);
+            }
+        }
+
+        ReportingPeriod period = reportingPeriodRepository.findByMonthAndYear(month, year)
+                .orElseGet(() -> ReportingPeriod.builder()
                         .month(month)
                         .year(year)
-                        .status(ReportingPeriod.PeriodStatus.OPEN)
                         .openDate(LocalDate.of(year, month, 1))
-                        .build()));
+                        .build());
+        period.setStatus(ReportingPeriod.PeriodStatus.OPEN);
+        period.setCloseDate(null);
+        return reportingPeriodRepository.save(period);
     }
 
     @Transactional
@@ -309,6 +321,17 @@ public class UserManagementService {
     public ReportingPeriod reopenPeriod(Long id) {
         ReportingPeriod period = reportingPeriodRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Period not found: " + id));
+
+        // Enforce single active month: close any other currently open periods
+        List<ReportingPeriod> openPeriods = reportingPeriodRepository.findByStatus(ReportingPeriod.PeriodStatus.OPEN);
+        for (ReportingPeriod p : openPeriods) {
+            if (!p.getId().equals(id)) {
+                p.setStatus(ReportingPeriod.PeriodStatus.CLOSED);
+                p.setCloseDate(LocalDate.now());
+                reportingPeriodRepository.save(p);
+            }
+        }
+
         period.setStatus(ReportingPeriod.PeriodStatus.OPEN);
         period.setCloseDate(null);
         return reportingPeriodRepository.save(period);

@@ -4,7 +4,7 @@ import Toast from '../components/Toast'
 import { Trophy, Save, Target } from 'lucide-react'
 
 export default function AchievementView() {
-  const [year, setYear] = useState(2026)
+  const [year, setYear] = useState(new Date().getFullYear())
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -85,8 +85,9 @@ export default function AchievementView() {
             onChange={(e) => setYear(Number(e.target.value))}
             className="px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-700 outline-none"
           >
-            <option value={2026}>Fiscal Year 2026-27</option>
-            <option value={2027}>Fiscal Year 2027-28</option>
+            {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i).map((y) => (
+              <option key={y} value={y}>Fiscal Year {y}-{(y + 1).toString().slice(-2)}</option>
+            ))}
           </select>
 
           <button

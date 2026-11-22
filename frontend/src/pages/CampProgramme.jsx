@@ -36,7 +36,8 @@ export default function CampProgramme() {
       const res = await getPeriods()
       setPeriods(res.data || [])
       if (res.data?.length > 0) {
-        setSelectedPeriodId(res.data[0].id)
+        const openP = res.data.find((p) => p.status === 'OPEN') || res.data[0]
+        setSelectedPeriodId(openP.id)
       }
     } catch (err) {
       console.error(err)

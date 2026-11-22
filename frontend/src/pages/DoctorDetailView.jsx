@@ -9,8 +9,9 @@ export default function DoctorDetailView() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
-  const month = Number(searchParams.get('month') || 4)
-  const year = Number(searchParams.get('year') || 2026)
+  const now = new Date()
+  const month = Number(searchParams.get('month') || (now.getMonth() + 1))
+  const year = Number(searchParams.get('year') || now.getFullYear())
 
   const [activeTab, setActiveTab] = useState('40plus')
   const [report, setReport] = useState(null)
@@ -68,51 +69,46 @@ export default function DoctorDetailView() {
       <div className="flex border-b border-slate-200 space-x-4">
         <button
           onClick={() => setActiveTab('40plus')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${
-            activeTab === '40plus'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
+          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === '40plus'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
         >
           1) 40+ Patients
         </button>
         <button
           onClick={() => setActiveTab('opd')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${
-            activeTab === 'opd'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
+          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'opd'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
         >
           2) OPD & Surgeries
         </button>
         <button
           onClick={() => setActiveTab('school')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${
-            activeTab === 'school'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
+          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'school'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
         >
           3) School Report
         </button>
         <button
           onClick={() => setActiveTab('extension')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${
-            activeTab === 'extension'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
+          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'extension'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
         >
           4) C-Extension
         </button>
         <button
           onClick={() => setActiveTab('students')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${
-            activeTab === 'students'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
-          }`}
+          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'students'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
         >
           5) Student Refraction ({report?.studentRecords?.length || 0})
         </button>

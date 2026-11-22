@@ -113,7 +113,7 @@ export default function UserManagement() {
 
   // New period form state
   const [newMonth, setNewMonth] = useState(5)
-  const [newYear, setNewYear] = useState(2026)
+  const [newYear, setNewYear] = useState(new Date().getFullYear())
 
   // Confirmation Modals State
   const [confirmModal, setConfirmModal] = useState({
@@ -826,8 +826,9 @@ export default function UserManagement() {
                     onChange={(e) => setNewYear(Number(e.target.value))}
                     className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 outline-none"
                   >
-                    <option value={2026}>2026</option>
-                    <option value={2027}>2027</option>
+                    {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i).map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
                   </select>
                   <button
                     onClick={handleCreatePeriod}

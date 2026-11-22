@@ -2,6 +2,7 @@ package com.drexcel.controller;
 
 import com.drexcel.dto.*;
 import com.drexcel.entity.Doctor;
+import com.drexcel.entity.ReportingPeriod;
 import com.drexcel.entity.User;
 import com.drexcel.exception.ResourceNotFoundException;
 import com.drexcel.repository.DoctorRepository;
@@ -35,6 +36,11 @@ public class DoctorController {
     @GetMapping("/profile")
     public ResponseEntity<Doctor> getProfile(Authentication authentication) {
         return ResponseEntity.ok(getAuthenticatedDoctor(authentication));
+    }
+
+    @GetMapping("/active-period")
+    public ResponseEntity<ReportingPeriod> getActivePeriod() {
+        return ResponseEntity.ok(doctorReportService.getActivePeriod());
     }
 
     @GetMapping("/reports")
