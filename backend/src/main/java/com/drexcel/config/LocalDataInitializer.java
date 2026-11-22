@@ -39,25 +39,31 @@ public class LocalDataInitializer implements CommandLineRunner {
                 .passwordHash(passwordEncoder.encode("Admin@123"))
                 .role(User.Role.SENIOR)
                 .active(true)
+                .mustChangePassword(false)
                 .build());
 
-        // 2. Create sample Doctor account
+        // 2. Create sample Doctor account (requires first-time password reset)
         User doctorUser = userRepository.save(User.builder()
                 .username("kiran.chavan")
                 .passwordHash(passwordEncoder.encode("Doctor@123"))
                 .role(User.Role.DOCTOR)
                 .active(true)
+                .mustChangePassword(true)
                 .build());
 
         // 3. Create all 25 doctors matching Excel
-        record DocSeed(String name, String station, String block, String type, boolean vacant, String deputed, Integer userIdx, int target) {}
+        record DocSeed(String name, String station, String block, String type, boolean vacant, String deputed,
+                Integer userIdx, int target) {
+        }
 
         List<DocSeed> seedList = List.of(
                 new DocSeed("KIRAN CHAVAN", "R.H DHAMNGAON RAILWAY", "DHAMGAON RLY", "R.H", false, null, 2, 181),
                 new DocSeed("KAMINI KHADSE", "R.H CHANDUR RAILWAY", "CHANDUR RLY", "R.H", false, null, null, 163),
-                new DocSeed("MILIND SURYAWANSHI", "R.H NANDGAON KHANDESHWAR", "NANDGAON KH", "RH", false, null, null, 335),
+                new DocSeed("MILIND SURYAWANSHI", "R.H NANDGAON KHANDESHWAR", "NANDGAON KH", "RH", false, null, null,
+                        335),
                 new DocSeed("VANITA GOURKHEDE", "SDH DARYAPUR", "DARYAPUR", "SDH", false, null, null, 238),
-                new DocSeed("VACANT BUT KAMINI KHADSE DEPUTED", "R.H.TIOSA", "TIOSA", "R.H", true, "KAMINI KHADSE", null, 25),
+                new DocSeed("VACANT BUT KAMINI KHADSE DEPUTED", "R.H.TIOSA", "TIOSA", "R.H", true, "KAMINI KHADSE",
+                        null, 25),
                 new DocSeed("ARTI CAHVHAN", "R.H.ANJANGAON SURJI", "ANJANGAON SURJI", "R.H", false, null, null, 393),
                 new DocSeed("VACANT", "PHC LONI WARUD", "WARUD", "PHC", true, null, null, 0),
                 new DocSeed("W.A.GANORKAR", "R.H.CHANDUR BAZAR", "CHANDUR BZ.", "R.H", false, null, null, 211),
@@ -77,8 +83,7 @@ public class LocalDataInitializer implements CommandLineRunner {
                 new DocSeed("SHARAYU GONDANE", "PHC SEMADOH", "CHIKHALDARA", "PHC", false, null, null, 0),
                 new DocSeed("SUVARNA LANDGE (Contractual)", "SDH ACHALPUR", "ACHALPUR", "SDH", false, null, null, 0),
                 new DocSeed("VACANT", "SDH MORSHI", "MORSHI", "SDH", true, null, null, 0),
-                new DocSeed("VEDANT GONDIK", "PHC KARAJGAON", "CHANDUR BZ.", "PHC", false, null, null, 0)
-        );
+                new DocSeed("VEDANT GONDIK", "PHC KARAJGAON", "CHANDUR BZ.", "PHC", false, null, null, 0));
 
         for (int i = 0; i < seedList.size(); i++) {
             DocSeed s = seedList.get(i);

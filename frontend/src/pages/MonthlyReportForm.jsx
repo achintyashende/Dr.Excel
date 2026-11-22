@@ -28,6 +28,7 @@ import {
   Eye,
   AlertCircle,
   AlertTriangle,
+  Building,
 } from 'lucide-react'
 
 const MONTHS = [
@@ -216,7 +217,7 @@ export default function MonthlyReportForm() {
         try {
           setSaving(true)
           await saveCurrentTab()
-        } catch (e) {} finally {
+        } catch (e) { } finally {
           setSaving(false)
         }
         return
@@ -230,7 +231,7 @@ export default function MonthlyReportForm() {
         try {
           setSaving(true)
           await saveCurrentTab()
-        } catch (e) {} finally {
+        } catch (e) { } finally {
           setSaving(false)
         }
         return
@@ -427,9 +428,19 @@ export default function MonthlyReportForm() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Monthly Doctor Report</h1>
-          <p className="text-sm text-slate-500">
-            {reportData?.doctorName} • {reportData?.workingStation}
-          </p>
+          <div className="flex items-center gap-2 mt-1">
+            <span className="text-sm font-semibold text-slate-700">
+              {reportData?.doctorName || 'Doctor'}
+            </span>
+            <span className="text-slate-300">•</span>
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-md border border-slate-200/80"
+              title="Assigned Fixed Workstation (Admin Controlled - Read Only)"
+            >
+              <Building size={12} className="text-blue-600" />
+              {reportData?.workingStation || 'HQ'}
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">
@@ -478,13 +489,12 @@ export default function MonthlyReportForm() {
             <button
               key={idx}
               onClick={() => handleTabClick(idx)}
-              className={`py-3 px-3.5 font-semibold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all flex items-center gap-1.5 ${
-                activeTab === idx
+              className={`py-3 px-3.5 font-semibold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all flex items-center gap-1.5 ${activeTab === idx
                   ? isReview
                     ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-xl'
                     : 'border-blue-600 text-blue-700 bg-blue-50/40 rounded-t-xl'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
+                }`}
             >
               {isReview && <Lock size={14} className="text-emerald-600" />}
               <span>{tab}</span>
@@ -910,11 +920,10 @@ export default function MonthlyReportForm() {
 
                 {/* Status Bar */}
                 <div
-                  className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium ${
-                    isTab5RecordsMatch
+                  className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-medium ${isTab5RecordsMatch
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : 'bg-amber-50 border-amber-200 text-amber-800'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     {isTab5RecordsMatch ? (
@@ -929,11 +938,10 @@ export default function MonthlyReportForm() {
                     </span>
                   </div>
                   <span
-                    className={`font-bold px-2.5 py-1 rounded-full text-xs shrink-0 self-start sm:self-auto ${
-                      isTab5RecordsMatch
+                    className={`font-bold px-2.5 py-1 rounded-full text-xs shrink-0 self-start sm:self-auto ${isTab5RecordsMatch
                         ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                         : 'bg-amber-100 text-amber-800 border border-amber-300'
-                    }`}
+                      }`}
                   >
                     {studentRecordsCount} / {opdStudentsExamined} records
                   </span>

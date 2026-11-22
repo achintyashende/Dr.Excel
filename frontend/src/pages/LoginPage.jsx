@@ -18,7 +18,11 @@ export default function LoginPage() {
 
     try {
       const userData = await login(username, password)
-      navigate(userData.role === 'SENIOR' ? '/senior' : '/dashboard')
+      if (userData.mustChangePassword) {
+        navigate('/reset-password')
+      } else {
+        navigate(userData.role === 'SENIOR' ? '/senior' : '/dashboard')
+      }
     } catch (err) {
       setError(
         err.response?.data?.message || 'Invalid credentials. Please try again.'

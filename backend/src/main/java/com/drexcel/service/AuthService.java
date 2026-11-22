@@ -30,8 +30,7 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
-        );
+                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + request.getUsername()));
@@ -53,8 +52,8 @@ public class AuthService {
                 user.getUsername(),
                 user.getRole().name(),
                 doctorName,
-                doctorId
-        );
+                doctorId,
+                Boolean.TRUE.equals(user.getMustChangePassword()));
     }
 
     @Transactional
@@ -67,6 +66,7 @@ public class AuthService {
         }
 
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        user.setMustChangePassword(false);
         userRepository.save(user);
 
         auditService.log(user.getId(), "CHANGE_PASSWORD", "USER", user.getId(), "Password updated successfully");

@@ -12,6 +12,7 @@ public record UserResponse(
         String workingStation,
         String block,
         String facilityType,
+        boolean mustChangePassword,
         LocalDateTime createdAt
 ) {
 }

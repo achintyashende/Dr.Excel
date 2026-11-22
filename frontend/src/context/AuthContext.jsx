@@ -24,18 +24,28 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     const { data } = await apiLogin(username, password)
-    // data shape: { token, username, role, doctorName, doctorId }
+    // data shape: { token, username, role, doctorName, doctorId, mustChangePassword }
     const userData = {
       token: data.token,
       username: data.username,
       role: data.role,
       doctorName: data.doctorName,
       doctorId: data.doctorId,
+      mustChangePassword: !!data.mustChangePassword,
     }
     localStorage.setItem('token', data.token)
     localStorage.setItem('user', JSON.stringify(userData))
     setUser(userData)
     return userData
+  }
+
+  const completePasswordReset = () => {
+    setUser((prev) => {
+      if (!prev) return null
+      const updated = { ...prev, mustChangePassword: false }
+      localStorage.setItem('user', JSON.stringify(updated))
+      return updated
+    })
   }
 
   const logout = () => {
@@ -49,7 +59,15 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, login, logout, isAuthenticated, isSenior, loading }}
+      value={{
+        user,
+        login,
+        logout,
+        completePasswordReset,
+        isAuthenticated,
+        isSenior,
+        loading,
+      }}
     >
       {children}
     </AuthContext.Provider>

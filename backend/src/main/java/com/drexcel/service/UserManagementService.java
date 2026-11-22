@@ -2,6 +2,8 @@ package com.drexcel.service;
 
 import com.drexcel.dto.UserCreateRequest;
 import com.drexcel.dto.UserResponse;
+import com.drexcel.dto.WorkstationResponse;
+import com.drexcel.dto.WorkstationUpdateRequest;
 import com.drexcel.entity.Doctor;
 import com.drexcel.entity.ReportingPeriod;
 import com.drexcel.entity.User;
@@ -42,9 +44,86 @@ public class UserManagementService {
                     doc != null ? doc.getWorkingStation() : null,
                     doc != null ? doc.getBlock() : null,
                     doc != null ? doc.getFacilityType() : null,
-                    u.getCreatedAt()
-            );
+                    Boolean.TRUE.equals(u.getMustChangePassword()),
+                    u.getCreatedAt());
         }).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<WorkstationResponse> listWorkstations() {
+        return doctorRepository.findAllByOrderByDisplayOrder().stream().map(doc -> {
+            User user = doc.getUser();
+            return new WorkstationResponse(
+                    doc.getId(),
+                    doc.getDisplayOrder(),
+                    doc.getWorkingStation(),
+                    doc.getBlock(),
+                    doc.getFacilityType(),
+                    doc.getName(),
+                    user != null ? user.getId() : null,
+                    user != null ? user.getUsername() : null,
+                    Boolean.TRUE.equals(doc.getIsVacant()),
+                    doc.getDeputedTo());
+        }).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public WorkstationResponse updateWorkstation(Long id, WorkstationUpdateRequest req) {
+        Doctor doc = doctorRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Workstation/Doctor not found: " + id));
+
+        if (req.getDoctorName() != null && !req.getDoctorName().isBlank()) {
+            doc.setName(req.getDoctorName().trim());
+        }
+
+        if (req.getIsVacant() != null) {
+            doc.setIsVacant(req.getIsVacant());
+            if (Boolean.TRUE.equals(req.getIsVacant())) {
+                doc.setUser(null);
+            }
+        }
+
+        if (req.getDeputedTo() != null) {
+            doc.setDeputedTo(req.getDeputedTo().trim().isEmpty() ? null : req.getDeputedTo().trim());
+        }
+
+        final Long targetDocId = doc.getId();
+        if (req.getUserId() != null) {
+            if (req.getUserId() <= 0) {
+                doc.setUser(null);
+            } else {
+                User user = userRepository.findById(req.getUserId())
+                        .orElseThrow(() -> new ResourceNotFoundException("User not found: " + req.getUserId()));
+
+                // Unlink from other workstation if assigned
+                doctorRepository.findByUserId(user.getId()).ifPresent(otherDoc -> {
+                    if (!otherDoc.getId().equals(targetDocId)) {
+                        otherDoc.setUser(null);
+                        doctorRepository.save(otherDoc);
+                    }
+                });
+
+                doc.setUser(user);
+                doc.setIsVacant(false);
+            }
+        }
+
+        doc = doctorRepository.save(doc);
+        auditService.log(doc.getId(), "UPDATE_WORKSTATION", "DOCTOR", doc.getId(),
+                "Updated doctor assignment for " + doc.getWorkingStation() + ": " + doc.getName());
+
+        User user = doc.getUser();
+        return new WorkstationResponse(
+                doc.getId(),
+                doc.getDisplayOrder(),
+                doc.getWorkingStation(),
+                doc.getBlock(),
+                doc.getFacilityType(),
+                doc.getName(),
+                user != null ? user.getId() : null,
+                user != null ? user.getUsername() : null,
+                Boolean.TRUE.equals(doc.getIsVacant()),
+                doc.getDeputedTo());
     }
 
     @Transactional
@@ -58,22 +137,41 @@ public class UserManagementService {
                 .passwordHash(passwordEncoder.encode(req.getPassword()))
                 .role(User.Role.valueOf(req.getRole()))
                 .active(true)
+                .mustChangePassword(true)
                 .build();
         user = userRepository.save(user);
 
         Doctor doctor = null;
-        if (req.getDoctorName() != null && !req.getDoctorName().isBlank()) {
-            int nextOrder = (int) doctorRepository.count() + 1;
-            doctor = Doctor.builder()
-                    .user(user)
-                    .name(req.getDoctorName())
-                    .workingStation(req.getWorkingStation() != null ? req.getWorkingStation() : "HQ")
-                    .block(req.getBlock())
-                    .facilityType(req.getFacilityType())
-                    .displayOrder(nextOrder)
-                    .isVacant(false)
-                    .build();
-            doctor = doctorRepository.save(doctor);
+        if (User.Role.DOCTOR.name().equals(req.getRole())) {
+            if (req.getWorkstationId() != null) {
+                doctor = doctorRepository.findById(req.getWorkstationId()).orElse(null);
+            } else if (req.getWorkingStation() != null && !req.getWorkingStation().isBlank()) {
+                doctor = doctorRepository.findAllByOrderByDisplayOrder().stream()
+                        .filter(d -> d.getWorkingStation().equalsIgnoreCase(req.getWorkingStation().trim()))
+                        .findFirst()
+                        .orElse(null);
+            }
+
+            if (doctor != null) {
+                doctor.setUser(user);
+                if (req.getDoctorName() != null && !req.getDoctorName().isBlank()) {
+                    doctor.setName(req.getDoctorName().trim());
+                }
+                doctor.setIsVacant(false);
+                doctor = doctorRepository.save(doctor);
+            } else if (req.getDoctorName() != null && !req.getDoctorName().isBlank()) {
+                int nextOrder = (int) doctorRepository.count() + 1;
+                doctor = Doctor.builder()
+                        .user(user)
+                        .name(req.getDoctorName())
+                        .workingStation(req.getWorkingStation() != null ? req.getWorkingStation() : "HQ")
+                        .block(req.getBlock())
+                        .facilityType(req.getFacilityType())
+                        .displayOrder(nextOrder)
+                        .isVacant(false)
+                        .build();
+                doctor = doctorRepository.save(doctor);
+            }
         }
 
         auditService.log(user.getId(), "CREATE_USER", "USER", user.getId(), "Created user " + user.getUsername());
@@ -88,6 +186,7 @@ public class UserManagementService {
                 doctor != null ? doctor.getWorkingStation() : null,
                 doctor != null ? doctor.getBlock() : null,
                 doctor != null ? doctor.getFacilityType() : null,
+                true,
                 user.getCreatedAt()
         );
     }
@@ -105,13 +204,36 @@ public class UserManagementService {
         }
         userRepository.save(user);
 
-        Doctor doctor = doctorRepository.findByUserId(id).orElse(null);
-        if (doctor != null) {
-            if (req.getDoctorName() != null) doctor.setName(req.getDoctorName());
-            if (req.getWorkingStation() != null) doctor.setWorkingStation(req.getWorkingStation());
-            if (req.getBlock() != null) doctor.setBlock(req.getBlock());
-            if (req.getFacilityType() != null) doctor.setFacilityType(req.getFacilityType());
-            doctorRepository.save(doctor);
+        Doctor currentDoctor = doctorRepository.findByUserId(id).orElse(null);
+        Doctor targetDoctor = null;
+
+        if (req.getWorkstationId() != null) {
+            targetDoctor = doctorRepository.findById(req.getWorkstationId()).orElse(null);
+        } else if (req.getWorkingStation() != null && !req.getWorkingStation().isBlank()) {
+            targetDoctor = doctorRepository.findAllByOrderByDisplayOrder().stream()
+                    .filter(d -> d.getWorkingStation().equalsIgnoreCase(req.getWorkingStation().trim()))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        if (targetDoctor != null) {
+            if (currentDoctor != null && !currentDoctor.getId().equals(targetDoctor.getId())) {
+                currentDoctor.setUser(null);
+                doctorRepository.save(currentDoctor);
+            }
+            targetDoctor.setUser(user);
+            if (req.getDoctorName() != null && !req.getDoctorName().isBlank()) {
+                targetDoctor.setName(req.getDoctorName().trim());
+            }
+            targetDoctor.setIsVacant(false);
+            currentDoctor = doctorRepository.save(targetDoctor);
+        } else if (currentDoctor != null) {
+            if (req.getDoctorName() != null && !req.getDoctorName().isBlank()) {
+                currentDoctor.setName(req.getDoctorName().trim());
+            }
+            if (req.getBlock() != null) currentDoctor.setBlock(req.getBlock());
+            if (req.getFacilityType() != null) currentDoctor.setFacilityType(req.getFacilityType());
+            currentDoctor = doctorRepository.save(currentDoctor);
         }
 
         return new UserResponse(
@@ -119,11 +241,12 @@ public class UserManagementService {
                 user.getUsername(),
                 user.getRole().name(),
                 Boolean.TRUE.equals(user.getActive()),
-                doctor != null ? doctor.getId() : null,
-                doctor != null ? doctor.getName() : null,
-                doctor != null ? doctor.getWorkingStation() : null,
-                doctor != null ? doctor.getBlock() : null,
-                doctor != null ? doctor.getFacilityType() : null,
+                currentDoctor != null ? currentDoctor.getId() : null,
+                currentDoctor != null ? currentDoctor.getName() : null,
+                currentDoctor != null ? currentDoctor.getWorkingStation() : null,
+                currentDoctor != null ? currentDoctor.getBlock() : null,
+                currentDoctor != null ? currentDoctor.getFacilityType() : null,
+                Boolean.TRUE.equals(user.getMustChangePassword()),
                 user.getCreatedAt()
         );
     }
@@ -151,7 +274,10 @@ public class UserManagementService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + id));
         user.setPasswordHash(passwordEncoder.encode("Doctor@123"));
+        user.setMustChangePassword(true);
         userRepository.save(user);
+        auditService.log(id, "RESET_PASSWORD", "USER", id,
+                "Password reset by admin to default Doctor@123. Required to change on next login.");
     }
 
     @Transactional(readOnly = true)

@@ -111,6 +111,11 @@ export const activateUser = (id) => api.post(`/senior/users/${id}/activate`)
 export const resetPassword = (id) =>
   api.post(`/senior/users/${id}/reset-password`)
 
+export const getWorkstations = () => api.get('/senior/workstations')
+
+export const updateWorkstation = (id, data) =>
+  api.put(`/senior/workstations/${id}`, data)
+
 export const getPeriods = () => api.get('/senior/periods')
 
 export const createPeriod = (data) => api.post('/senior/periods', data)

@@ -146,6 +146,20 @@ public class SeniorController {
         return ResponseEntity.ok(ApiResponse.success("Password reset to Doctor@123 successfully"));
     }
 
+    // Workstations management (Fixed sequence 1 to 25)
+    @GetMapping("/workstations")
+    public ResponseEntity<List<WorkstationResponse>> listWorkstations() {
+        return ResponseEntity.ok(userManagementService.listWorkstations());
+    }
+
+    @PutMapping("/workstations/{id}")
+    public ResponseEntity<WorkstationResponse> updateWorkstation(
+            @PathVariable Long id,
+            @RequestBody WorkstationUpdateRequest request
+    ) {
+        return ResponseEntity.ok(userManagementService.updateWorkstation(id, request));
+    }
+
     // Reporting periods
     @GetMapping("/periods")
     public ResponseEntity<List<ReportingPeriod>> listPeriods() {

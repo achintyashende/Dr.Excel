@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 
 // Pages
 import LoginPage from './pages/LoginPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import DoctorDashboard from './pages/DoctorDashboard'
 import MonthlyReportForm from './pages/MonthlyReportForm'
 import ReportHistory from './pages/ReportHistory'
@@ -14,8 +15,8 @@ import AchievementView from './pages/AchievementView'
 import ExcelExport from './pages/ExcelExport'
 import UserManagement from './pages/UserManagement'
 
-function ProtectedRoute({ children, requireSenior = false }) {
-  const { isAuthenticated, isSenior, loading } = useAuth()
+function ProtectedRoute({ children, requireSenior = false, allowResetPassword = false }) {
+  const { user, isAuthenticated, isSenior, loading } = useAuth()
 
   if (loading) {
     return (
@@ -31,6 +32,16 @@ function ProtectedRoute({ children, requireSenior = false }) {
     return <Navigate to="/login" replace />
   }
 
+  // Force users who must change password to stay on /reset-password
+  if (user?.mustChangePassword && !allowResetPassword) {
+    return <Navigate to="/reset-password" replace />
+  }
+
+  // Prevent users who have already set password from accessing /reset-password
+  if (!user?.mustChangePassword && allowResetPassword) {
+    return <Navigate to={isSenior ? '/senior' : '/dashboard'} replace />
+  }
+
   if (requireSenior && !isSenior) {
     return <Navigate to="/dashboard" replace />
   }
@@ -44,6 +55,14 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/reset-password"
+            element={
+              <ProtectedRoute allowResetPassword>
+                <ResetPasswordPage />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/"

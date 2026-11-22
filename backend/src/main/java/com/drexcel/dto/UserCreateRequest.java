@@ -23,7 +23,18 @@ public class UserCreateRequest {
     private String role;
 
     private String doctorName;
+    private Long workstationId;
     private String workingStation;
     private String block;
     private String facilityType;
+
+    public UserCreateRequest(String username, String password, String role, String doctorName, String workingStation, String block, String facilityType) {
+        this.username = username;
+        this.password = password;
+        this.role = role;
+        this.doctorName = doctorName;
+        this.workingStation = workingStation;
+        this.block = block;
+        this.facilityType = facilityType;
+    }
 }

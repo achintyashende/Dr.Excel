@@ -34,6 +34,10 @@ public class User {
     @Builder.Default
     private Boolean active = true;
 
+    @Column(name = "must_change_password")
+    @Builder.Default
+    private Boolean mustChangePassword = false;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
