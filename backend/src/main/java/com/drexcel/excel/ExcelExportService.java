@@ -95,6 +95,9 @@ public class ExcelExportService {
             Row row = sheet.getRow(rowIdx);
             if (row == null) row = sheet.createRow(rowIdx);
 
+            setCellValue(row, 0, doc.getName());
+            setCellValue(row, 1, doc.getWorkingStation());
+
             Optional<MonthlyReport> reportOpt = monthlyReportRepository.findByDoctorIdAndPeriodId(doc.getId(), period.getId());
             if (reportOpt.isPresent()) {
                 Optional<Patient40PlusData> dataOpt = patient40PlusDataRepository.findByReportId(reportOpt.get().getId());
@@ -123,6 +126,9 @@ public class ExcelExportService {
             int rowIdx = 5 + i;
             Row row = sheet.getRow(rowIdx);
             if (row == null) row = sheet.createRow(rowIdx);
+
+            setCellValue(row, 0, doc.getName());
+            setCellValue(row, 1, doc.getWorkingStation());
 
             Optional<MonthlyReport> reportOpt = monthlyReportRepository.findByDoctorIdAndPeriodId(doc.getId(), period.getId());
             if (reportOpt.isPresent()) {
@@ -160,6 +166,9 @@ public class ExcelExportService {
             int rowIdx = 6 + i; // starts at row 7 (index 6)
             Row row = sheet.getRow(rowIdx);
             if (row == null) row = sheet.createRow(rowIdx);
+
+            setCellValue(row, 0, doc.getName());
+            setCellValue(row, 1, doc.getWorkingStation());
 
             Optional<MonthlyReport> reportOpt = monthlyReportRepository.findByDoctorIdAndPeriodId(doc.getId(), period.getId());
             if (reportOpt.isPresent()) {
@@ -199,6 +208,9 @@ public class ExcelExportService {
             int rowIdx = 5 + i;
             Row row = sheet.getRow(rowIdx);
             if (row == null) row = sheet.createRow(rowIdx);
+
+            setCellValue(row, 0, doc.getName());
+            setCellValue(row, 1, doc.getWorkingStation());
 
             Optional<MonthlyReport> reportOpt = monthlyReportRepository.findByDoctorIdAndPeriodId(doc.getId(), period.getId());
             if (reportOpt.isPresent()) {
@@ -296,6 +308,9 @@ public class ExcelExportService {
             int rowIdx = 4 + i; // starts at row 5 (index 4)
             Row row = sheet.getRow(rowIdx);
             if (row == null) row = sheet.createRow(rowIdx);
+
+            setCellValue(row, 0, doc.getName());
+            setCellValue(row, 1, doc.getWorkingStation());
 
             int target = cataractTargetRepository.findByDoctorIdAndYearStart(doc.getId(), year)
                     .map(CataractTarget::getTargetCount)
