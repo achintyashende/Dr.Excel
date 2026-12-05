@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/drexcel
-    username: drexcel
-    password: drexcel
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/drexcel?sslmode=require}
+    username: ${SPRING_DATASOURCE_USERNAME:drexcel}
+    password: ${SPRING_DATASOURCE_PASSWORD:drexcel}
   jpa:
     hibernate:
       ddl-auto: validate
@@ -16,8 +16,8 @@ spring:
 
 app:
   jwt:
-    secret: ThisIsAVeryLongSecretKeyForJWTSigningThatMustBeAtLeast256BitsLongForHS256Algorithm
+    secret: ${APP_JWT_SECRET:ThisIsAVeryLongSecretKeyForJWTSigningThatMustBeAtLeast256BitsLongForHS256Algorithm}
     expiration-ms: 86400000
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}

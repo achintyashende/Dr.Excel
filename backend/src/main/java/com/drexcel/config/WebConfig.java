@@ -9,8 +9,12 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
+        String origins = System.getenv("CORS_ALLOWED_ORIGINS");
+        String[] allowedOrigins = (origins != null && !origins.isBlank())
+                ? origins.split("\\s*,\\s*")
+                : new String[]{"http://localhost:5173", "http://localhost:3000"};
         registry.addMapping("/**")
-                .allowedOrigins("http://localhost:5173", "http://localhost:3000")
+                .allowedOrigins(allowedOrigins)
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
                 .allowedHeaders("*")
                 .allowCredentials(true);

@@ -70,7 +70,11 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+        String origins = System.getenv("CORS_ALLOWED_ORIGINS");
+        List<String> allowedOrigins = (origins != null && !origins.isBlank())
+                ? List.of(origins.split("\\s*,\\s*"))
+                : List.of("http://localhost:5173", "http://localhost:3000");
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));
         configuration.setAllowCredentials(true);

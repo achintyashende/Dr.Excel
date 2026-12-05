@@ -5,12 +5,12 @@
 -- Insert SENIOR user (password: Admin@123)
 -- Hash generated with BCrypt: Admin@123
 INSERT INTO users (username, password_hash, role, active) VALUES
-('kh.bhatkar', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'SENIOR', TRUE);
+('kh.bhatkar', '$2a$10$7UMlpvnPW8ZDaO9qSzIxBOYknlw/VwyEMvbTra6QDOxf2Bvi4ItPC', 'SENIOR', TRUE);
 
 -- Insert DOCTOR user (password: Doctor@123)
 -- Hash generated with BCrypt: Doctor@123
 INSERT INTO users (username, password_hash, role, active) VALUES
-('kiran.chavan', '$2a$10$dXJ3SW6G7P50lGEWvaKVaOHGZ9dGfvpXVFDcghGQ4bOxB1TlOaxHm', 'DOCTOR', TRUE);
+('kiran.chavan', '$2a$10$2mHRk0Hgfndxs049znPgwep3t3zOk3mcsWEAaQm3fqC7fYLazHNuS', 'DOCTOR', TRUE);
 
 -- Insert all 25 doctors matching the exact order and names in the Excel file
 -- user_id references: kh.bhatkar = 1, kiran.chavan = 2

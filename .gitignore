@@ -26,3 +26,4 @@ frontend/dist/
 .vscode/
 *.sublime-project
 *.sublime-workspace
+.neon
