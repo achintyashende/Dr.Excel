@@ -75,10 +75,10 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 px-4 py-8">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900 px-4 py-6 sm:py-8">
       <div className="w-full max-w-lg">
         {/* Logo / Header */}
-        <div className="text-center mb-6">
+        <div className="text-center mb-5 sm:mb-6">
           <h1 className="text-3xl font-bold text-white tracking-tight">
             Dr<span className="text-blue-300">.Excel</span>
           </h1>
@@ -88,7 +88,7 @@ export default function ResetPasswordPage() {
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-2xl p-7 sm:p-9 border border-slate-100">
+        <div className="bg-white rounded-2xl shadow-2xl p-5 sm:p-9 border border-slate-100">
           <div className="flex items-center gap-3.5 mb-5 pb-5 border-b border-slate-100">
             <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
               <KeyRound size={24} />
@@ -241,11 +241,11 @@ export default function ResetPasswordPage() {
             </div>
           </form>
 
-          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Signed in as <strong className="text-slate-700">{user?.username}</strong></span>
+          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+            <span className="truncate">Signed in as <strong className="text-slate-700">{user?.username}</strong></span>
             <button
               onClick={handleLogout}
-              className="text-red-600 hover:text-red-700 font-medium flex items-center gap-1 transition-colors"
+              className="text-red-600 hover:text-red-700 font-medium flex items-center gap-1 transition-colors self-start sm:self-auto py-1"
             >
               <LogOut size={13} /> Sign Out
             </button>

@@ -45,31 +45,32 @@ export default function DoctorDetailView() {
   return (
     <div className="space-y-6">
       {/* Back button and profile header */}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-start sm:items-center gap-3 sm:gap-4">
         <button
           onClick={() => navigate('/senior')}
-          className="p-2 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors"
+          aria-label="Back to dashboard"
+          className="p-2 -ml-1 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors shrink-0"
         >
           <ArrowLeft size={20} />
         </button>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">{report?.doctorName}</h1>
-          <p className="text-sm text-slate-500 flex items-center gap-2 mt-0.5">
-            <Building size={14} /> {report?.workingStation}
-            <span>•</span>
-            <Calendar size={14} /> {monthNames[month - 1]} {year}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800 truncate">{report?.doctorName}</h1>
+          <p className="text-xs sm:text-sm text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+            <span className="inline-flex items-center gap-1"><Building size={14} className="shrink-0" /> {report?.workingStation}</span>
+            <span className="hidden sm:inline">•</span>
+            <span className="inline-flex items-center gap-1"><Calendar size={14} className="shrink-0" /> {monthNames[month - 1]} {year}</span>
           </p>
         </div>
-        <div className="ml-auto">
+        <div className="shrink-0">
           <StatusBadge status={report?.status || 'PENDING'} />
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 space-x-4">
+      <div className="flex border-b border-slate-200 overflow-x-auto gap-1 sm:space-x-2 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
         <button
           onClick={() => setActiveTab('40plus')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === '40plus'
+          className={`py-2.5 px-3 font-medium text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${activeTab === '40plus'
             ? 'border-blue-600 text-blue-600'
             : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
@@ -78,7 +79,7 @@ export default function DoctorDetailView() {
         </button>
         <button
           onClick={() => setActiveTab('opd')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'opd'
+          className={`py-2.5 px-3 font-medium text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${activeTab === 'opd'
             ? 'border-blue-600 text-blue-600'
             : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
@@ -87,7 +88,7 @@ export default function DoctorDetailView() {
         </button>
         <button
           onClick={() => setActiveTab('school')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'school'
+          className={`py-2.5 px-3 font-medium text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${activeTab === 'school'
             ? 'border-blue-600 text-blue-600'
             : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
@@ -96,7 +97,7 @@ export default function DoctorDetailView() {
         </button>
         <button
           onClick={() => setActiveTab('extension')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'extension'
+          className={`py-2.5 px-3 font-medium text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${activeTab === 'extension'
             ? 'border-blue-600 text-blue-600'
             : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
@@ -105,7 +106,7 @@ export default function DoctorDetailView() {
         </button>
         <button
           onClick={() => setActiveTab('students')}
-          className={`py-2 px-3 font-medium text-sm border-b-2 transition-colors ${activeTab === 'students'
+          className={`py-2.5 px-3 font-medium text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${activeTab === 'students'
             ? 'border-blue-600 text-blue-600'
             : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
@@ -115,7 +116,7 @@ export default function DoctorDetailView() {
       </div>
 
       {/* Tab Contents */}
-      <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+      <div className="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
         {activeTab === '40plus' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -215,7 +216,7 @@ export default function DoctorDetailView() {
 
         {activeTab === 'school' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               <div className="p-4 bg-slate-50 rounded-lg">
                 <p className="text-xs text-slate-500 uppercase font-semibold">Schools Examined</p>
                 <p className="text-2xl font-bold text-slate-800 mt-1">{report?.school?.schoolsExaminedMonth || 0}</p>
@@ -273,36 +274,71 @@ export default function DoctorDetailView() {
         )}
 
         {activeTab === 'students' && (
-          <div className="overflow-x-auto">
+          <div>
             {(!report?.studentRecords || report.studentRecords.length === 0) ? (
               <p className="text-center py-8 text-slate-400">No student refraction records submitted for this month.</p>
             ) : (
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-500 uppercase">
-                  <tr>
-                    <th className="px-3 py-2">Student Name</th>
-                    <th className="px-3 py-2">Class</th>
-                    <th className="px-3 py-2">Age/Gen</th>
-                    <th className="px-3 py-2">School</th>
-                    <th className="px-3 py-2">Contact</th>
-                    <th className="px-3 py-2">Right Eye (SPH / CYL / AXIS / VA)</th>
-                    <th className="px-3 py-2">Left Eye (SPH / CYL / AXIS / VA)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
+              <>
+                {/* Mobile Card View */}
+                <div className="md:hidden space-y-3">
                   {report.studentRecords.map((s, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50">
-                      <td className="px-3 py-2.5 font-medium text-slate-800">{s.studentName}</td>
-                      <td className="px-3 py-2.5">{s.studentClass}</td>
-                      <td className="px-3 py-2.5">{s.age} / {s.gender}</td>
-                      <td className="px-3 py-2.5">{s.schoolName}</td>
-                      <td className="px-3 py-2.5">{s.guardianContact}</td>
-                      <td className="px-3 py-2.5 font-mono">{s.rightSph} / {s.rightCyl} / {s.rightAxis} / {s.rightVa}</td>
-                      <td className="px-3 py-2.5 font-mono">{s.leftSph} / {s.leftCyl} / {s.leftAxis} / {s.leftVa}</td>
-                    </tr>
+                    <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
+                      <div>
+                        <p className="font-bold text-slate-800 text-sm">{s.studentName}</p>
+                        <p className="text-slate-500">
+                          {s.studentClass ? `Class ${s.studentClass} • ` : ''}{s.age} / {s.gender}
+                        </p>
+                      </div>
+                      {(s.schoolName || s.guardianContact) && (
+                        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-slate-600">
+                          {s.schoolName && <span>School: <strong className="text-slate-700">{s.schoolName}</strong></span>}
+                          {s.guardianContact && <span>Contact: <strong className="text-slate-700">{s.guardianContact}</strong></span>}
+                        </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-200/80">
+                        <div className="bg-white p-2 rounded-lg border border-slate-200/70">
+                          <span className="block text-[10px] font-bold text-slate-400 uppercase">Right Eye</span>
+                          <span className="font-mono font-semibold text-slate-800">{s.rightSph}/{s.rightCyl}/{s.rightAxis}/{s.rightVa}</span>
+                        </div>
+                        <div className="bg-white p-2 rounded-lg border border-slate-200/70">
+                          <span className="block text-[10px] font-bold text-slate-400 uppercase">Left Eye</span>
+                          <span className="font-mono font-semibold text-slate-800">{s.leftSph}/{s.leftCyl}/{s.leftAxis}/{s.leftVa}</span>
+                        </div>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-500 uppercase">
+                      <tr>
+                        <th className="px-3 py-2">Student Name</th>
+                        <th className="px-3 py-2">Class</th>
+                        <th className="px-3 py-2">Age/Gen</th>
+                        <th className="px-3 py-2">School</th>
+                        <th className="px-3 py-2">Contact</th>
+                        <th className="px-3 py-2">Right Eye (SPH / CYL / AXIS / VA)</th>
+                        <th className="px-3 py-2">Left Eye (SPH / CYL / AXIS / VA)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {report.studentRecords.map((s, idx) => (
+                        <tr key={idx} className="hover:bg-slate-50">
+                          <td className="px-3 py-2.5 font-medium text-slate-800">{s.studentName}</td>
+                          <td className="px-3 py-2.5">{s.studentClass}</td>
+                          <td className="px-3 py-2.5">{s.age} / {s.gender}</td>
+                          <td className="px-3 py-2.5">{s.schoolName}</td>
+                          <td className="px-3 py-2.5">{s.guardianContact}</td>
+                          <td className="px-3 py-2.5 font-mono">{s.rightSph} / {s.rightCyl} / {s.rightAxis} / {s.rightVa}</td>
+                          <td className="px-3 py-2.5 font-mono">{s.leftSph} / {s.leftCyl} / {s.leftAxis} / {s.leftVa}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}

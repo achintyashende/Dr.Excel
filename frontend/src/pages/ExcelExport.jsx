@@ -219,43 +219,45 @@ export default function ExcelExport() {
       )}
 
       {/* Header & Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Master Excel Workbook Export</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800">Master Excel Workbook Export</h1>
+          <p className="text-xs sm:text-sm text-slate-500">
             Preview the exact numbers across all 7 official worksheets before generating the workbook
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center justify-between sm:justify-start gap-2 bg-white px-3 py-2 sm:py-1.5 rounded-xl border border-slate-200 shadow-xs">
             <span className="text-xs font-semibold text-slate-500 uppercase">Period:</span>
-            <select
-              value={month}
-              onChange={(e) => setMonth(Number(e.target.value))}
-              className="bg-transparent text-sm font-bold text-slate-800 outline-none cursor-pointer"
-            >
-              {monthNames.map((name, idx) => (
-                <option key={idx + 1} value={idx + 1}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-              className="bg-transparent text-sm font-bold text-slate-800 outline-none cursor-pointer"
-            >
-              {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i).map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
+            <div className="flex items-center gap-2">
+              <select
+                value={month}
+                onChange={(e) => setMonth(Number(e.target.value))}
+                className="bg-transparent text-sm font-bold text-slate-800 outline-none cursor-pointer"
+              >
+                {monthNames.map((name, idx) => (
+                  <option key={idx + 1} value={idx + 1}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+                className="bg-transparent text-sm font-bold text-slate-800 outline-none cursor-pointer"
+              >
+                {Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - 1 + i).map((y) => (
+                  <option key={y} value={y}>{y}</option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <button
             onClick={handleDownload}
             disabled={downloading}
-            className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-2 transition-all disabled:opacity-50"
+            className="w-full sm:w-auto px-5 py-3 sm:py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
           >
             <Download size={17} />
             {downloading ? 'Exporting...' : 'Download Master Excel (.xlsx)'}
@@ -287,13 +289,13 @@ export default function ExcelExport() {
 
       {/* Preview Tabs */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden space-y-0">
-        <div className="bg-slate-50/80 border-b border-slate-200 px-4 pt-3 flex items-center justify-between overflow-x-auto gap-2">
+        <div className="bg-slate-50/80 border-b border-slate-200 px-3 sm:px-4 pt-3 flex items-center justify-between overflow-x-auto gap-2">
           <div className="flex gap-1.5">
             {TABS.map((tab, idx) => (
               <button
                 key={idx}
                 onClick={() => setActiveTab(idx)}
-                className={`px-3.5 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap rounded-t-xl transition-all border-b-2 ${activeTab === idx
+                className={`px-3 sm:px-3.5 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 rounded-t-xl transition-all border-b-2 ${activeTab === idx
                   ? 'bg-white text-blue-600 border-blue-600 shadow-xs'
                   : 'text-slate-500 border-transparent hover:text-slate-800'
                   }`}
@@ -303,13 +305,18 @@ export default function ExcelExport() {
             ))}
           </div>
 
-          <span className="text-xs text-slate-400 font-medium hidden sm:inline">
+          <span className="text-xs text-slate-400 font-medium hidden sm:inline shrink-0">
             Live Preview
           </span>
         </div>
 
+        {/* Mobile swipe hint */}
+        <div className="sm:hidden px-4 pt-2.5 text-[11px] font-medium text-slate-400">
+          Swipe tables horizontally to view all columns →
+        </div>
+
         {/* Tab Preview Content */}
-        <div className="p-4 sm:p-6">
+        <div className="p-3.5 sm:p-6">
           {loading ? (
             <div className="p-12 text-center text-slate-500">Loading worksheet preview...</div>
           ) : (
@@ -772,9 +779,9 @@ export default function ExcelExport() {
       </div>
 
       {/* Bottom Download Bar */}
-      <div className="flex items-center justify-between p-5 bg-white rounded-2xl border border-slate-200 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 bg-white rounded-2xl border border-slate-200 shadow-sm">
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <FileSpreadsheet size={22} />
           </div>
           <div>
@@ -790,7 +797,7 @@ export default function ExcelExport() {
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center gap-2 transition-all disabled:opacity-50"
+          className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50 shrink-0"
         >
           <Download size={18} />
           {downloading ? 'Generating Official Excel...' : 'Download Master Excel (.xlsx)'}

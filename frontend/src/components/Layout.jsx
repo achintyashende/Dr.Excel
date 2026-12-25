@@ -41,7 +41,7 @@ function SidebarLink({ to, label, icon: Icon, onClick }) {
       end
       onClick={onClick}
       className={({ isActive }) =>
-        `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
+        `flex items-center gap-3 px-4 py-3 lg:py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive
           ? 'bg-blue-600 text-white'
           : 'text-slate-300 hover:bg-slate-700 hover:text-white'
         }`
@@ -49,6 +49,24 @@ function SidebarLink({ to, label, icon: Icon, onClick }) {
     >
       <Icon size={18} />
       {label}
+    </NavLink>
+  )
+}
+
+function BottomNavLink({ to, label, icon: Icon }) {
+  return (
+    <NavLink
+      to={to}
+      end
+      className={({ isActive }) =>
+        `flex flex-col items-center justify-center gap-1 flex-1 min-w-0 py-2 px-1 text-[10px] font-semibold transition-colors ${isActive
+          ? 'text-blue-600'
+          : 'text-slate-500 hover:text-slate-800'
+        }`
+      }
+    >
+      <Icon size={20} className="shrink-0" />
+      <span className="truncate max-w-full">{label}</span>
     </NavLink>
   )
 }
@@ -111,28 +129,29 @@ export default function Layout() {
   }
 
   return (
-    <div className="flex h-screen bg-slate-50">
+    <div className="flex h-dvh bg-slate-50 overflow-hidden">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden backdrop-blur-[1px]"
           onClick={closeSidebar}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 flex flex-col transform transition-transform duration-200 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-72 sm:w-64 max-w-[85vw] bg-slate-900 flex flex-col transform transition-transform duration-200 ease-in-out pb-[env(safe-area-inset-bottom)] ${sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0'
           }`}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between h-16 px-6 border-b border-slate-700">
+        <div className="flex items-center justify-between h-16 px-6 border-b border-slate-700 shrink-0 pt-[env(safe-area-inset-top)]">
           <h1 className="text-xl font-bold text-white tracking-tight">
             Dr<span className="text-blue-400">.Excel</span>
           </h1>
           <button
             onClick={closeSidebar}
-            className="lg:hidden text-slate-400 hover:text-white"
+            aria-label="Close menu"
+            className="lg:hidden p-2 -mr-2 text-slate-400 hover:text-white rounded-lg"
           >
             <X size={20} />
           </button>
@@ -174,15 +193,21 @@ export default function Layout() {
       </aside>
 
       {/* Main area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Top bar */}
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-6 shrink-0">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="lg:hidden text-slate-600 hover:text-slate-800"
-          >
-            <Menu size={24} />
-          </button>
+        <header className="h-14 sm:h-16 bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-4 lg:px-6 shrink-0 pt-[env(safe-area-inset-top)]">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              className="lg:hidden p-2 -ml-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              <Menu size={22} />
+            </button>
+            <span className="lg:hidden text-lg font-bold text-slate-900 tracking-tight truncate">
+              Dr<span className="text-blue-600">.Excel</span>
+            </span>
+          </div>
 
           <div className="hidden lg:block" />
 
@@ -190,15 +215,15 @@ export default function Layout() {
           <div className="relative">
             <button
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-800"
+              className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-800 p-1 rounded-lg hover:bg-slate-50 transition-colors"
             >
-              <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold text-sm">
+              <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold text-sm shrink-0">
                 {(user?.doctorName || user?.username || 'U')[0].toUpperCase()}
               </div>
-              <span className="hidden sm:inline font-medium">
+              <span className="hidden sm:inline font-medium max-w-44 truncate">
                 {user?.doctorName || user?.username}
               </span>
-              <ChevronDown size={16} />
+              <ChevronDown size={16} className="shrink-0" />
             </button>
 
             {userMenuOpen && (
@@ -207,12 +232,12 @@ export default function Layout() {
                   className="fixed inset-0 z-10"
                   onClick={() => setUserMenuOpen(false)}
                 />
-                <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-200 z-20 py-1.5 divide-y divide-slate-100">
-                  <div className="px-4 py-2">
+                <div className="absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white rounded-xl shadow-xl border border-slate-200 z-20 py-1.5 divide-y divide-slate-100">
+                  <div className="px-4 py-2.5">
                     <p className="text-xs font-semibold text-slate-800 truncate">
                       {user?.doctorName || user?.username}
                     </p>
-                    <p className="text-[11px] text-slate-500 font-mono">
+                    <p className="text-[11px] text-slate-500 font-mono truncate">
                       @{user?.username}
                     </p>
                   </div>
@@ -227,9 +252,9 @@ export default function Layout() {
                         setConfirmPassword('')
                         setShowPasswordModal(true)
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm sm:text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors"
                     >
-                      <Key size={14} />
+                      <Key size={15} />
                       Change Password
                     </button>
                   </div>
@@ -237,9 +262,9 @@ export default function Layout() {
                   <div className="py-1">
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
+                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm sm:text-xs font-medium text-red-600 hover:bg-red-50 transition-colors"
                     >
-                      <LogOut size={14} />
+                      <LogOut size={15} />
                       Logout
                     </button>
                   </div>
@@ -250,15 +275,43 @@ export default function Layout() {
         </header>
 
         {/* Content */}
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
+        <main className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 lg:p-6">
           <Outlet />
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <nav
+          aria-label="Mobile navigation"
+          className="lg:hidden bg-white border-t border-slate-200 flex items-stretch justify-around px-1 shrink-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(15,23,42,0.04)]"
+        >
+          {isSenior ? (
+            <>
+              <BottomNavLink to="/senior" label="Dashboard" icon={LayoutDashboard} />
+              <BottomNavLink to="/senior/camp" label="Camp" icon={Calendar} />
+              <BottomNavLink to="/senior/export" label="Export" icon={Download} />
+              <BottomNavLink to="/senior/users" label="Users" icon={Users} />
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="flex flex-col items-center justify-center gap-1 flex-1 min-w-0 py-2 px-1 text-[10px] font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                <Menu size={20} className="shrink-0" />
+                <span>More</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <BottomNavLink to="/dashboard" label="Dashboard" icon={LayoutDashboard} />
+              <BottomNavLink to="/report" label="Report" icon={FileText} />
+              <BottomNavLink to="/report/history" label="History" icon={History} />
+            </>
+          )}
+        </nav>
       </div>
 
       {/* Change Password Modal */}
       {showPasswordModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-100">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4 border border-slate-100">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
@@ -270,7 +323,8 @@ export default function Layout() {
               </div>
               <button
                 onClick={() => setShowPasswordModal(false)}
-                className="text-slate-400 hover:text-slate-600 text-lg leading-none"
+                aria-label="Close modal"
+                className="p-1.5 -mr-1.5 text-slate-400 hover:text-slate-600 text-xl leading-none rounded-lg"
               >
                 &times;
               </button>
@@ -294,15 +348,15 @@ export default function Layout() {
                     onChange={(e) => setOldPassword(e.target.value)}
                     required
                     placeholder="Enter current password"
-                    className="w-full pl-3 pr-9 py-2 border rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-3 pr-10 py-2.5 sm:py-2 border rounded-xl text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowOld(!showOld)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
                     tabIndex={-1}
                   >
-                    {showOld ? <EyeOff size={14} /> : <Eye size={14} />}
+                    {showOld ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
@@ -318,15 +372,15 @@ export default function Layout() {
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
                     placeholder="Minimum 6 characters"
-                    className="w-full pl-3 pr-9 py-2 border rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-3 pr-10 py-2.5 sm:py-2 border rounded-xl text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNew(!showNew)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
                     tabIndex={-1}
                   >
-                    {showNew ? <EyeOff size={14} /> : <Eye size={14} />}
+                    {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
@@ -342,31 +396,31 @@ export default function Layout() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     placeholder="Confirm new password"
-                    className="w-full pl-3 pr-9 py-2 border rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full pl-3 pr-10 py-2.5 sm:py-2 border rounded-xl text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirm(!showConfirm)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600"
                     tabIndex={-1}
                   >
-                    {showConfirm ? <EyeOff size={14} /> : <Eye size={14} />}
+                    {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setShowPasswordModal(false)}
-                  className="px-3.5 py-2 bg-slate-100 text-slate-700 text-xs font-medium rounded-xl hover:bg-slate-200 transition-colors"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-slate-100 text-slate-700 text-sm sm:text-xs font-medium rounded-xl hover:bg-slate-200 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={pwdLoading}
-                  className="px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
+                  className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-blue-600 text-white text-sm sm:text-xs font-semibold rounded-xl hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
                 >
                   {pwdLoading ? 'Saving...' : 'Update Password'}
                 </button>

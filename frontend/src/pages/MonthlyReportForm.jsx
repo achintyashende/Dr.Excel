@@ -581,27 +581,27 @@ export default function MonthlyReportForm() {
       )}
 
       {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">Monthly Doctor Report</h1>
-          <div className="flex items-center gap-2 mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-800">Monthly Doctor Report</h1>
+          <div className="flex flex-wrap items-center gap-2 mt-1">
             <span className="text-sm font-semibold text-slate-700">
               {reportData?.doctorName || 'Doctor'}
             </span>
-            <span className="text-slate-300">•</span>
+            <span className="text-slate-300 hidden sm:inline">•</span>
             <span
               className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-md border border-slate-200/80"
               title="Assigned Fixed Workstation (Admin Controlled - Read Only)"
             >
-              <Building size={12} className="text-blue-600" />
-              {reportData?.workingStation || 'HQ'}
+              <Building size={12} className="text-blue-600 shrink-0" />
+              <span>{reportData?.workingStation || 'HQ'}</span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3.5 py-2 bg-slate-100 text-slate-800 text-sm font-bold rounded-xl border border-slate-200/80 shadow-xs">
-            <Calendar size={16} className="text-blue-600" />
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold rounded-xl border border-slate-200/80 shadow-xs">
+            <Calendar size={15} className="text-blue-600 shrink-0" />
             <span>{MONTHS[month - 1]} {year}</span>
           </div>
 
@@ -609,15 +609,21 @@ export default function MonthlyReportForm() {
         </div>
       </div>
 
+      {/* Mobile step progress bar */}
+      <div className="sm:hidden flex items-center justify-between text-xs font-semibold text-slate-600 px-0.5">
+        <span>Step {activeTab + 1} of {TABS.length}</span>
+        <span className="text-blue-600 truncate max-w-[65%]">{TABS[activeTab]}</span>
+      </div>
+
       {/* Step Indicator Tabs */}
-      <div className="flex border-b border-slate-200 overflow-x-auto gap-1">
+      <div className="flex border-b border-slate-200 overflow-x-auto gap-1 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
         {TABS.map((tab, idx) => {
           const isReview = idx === 5
           return (
             <button
               key={idx}
               onClick={() => handleTabClick(idx)}
-              className={`py-3 px-3.5 font-semibold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all flex items-center gap-1.5 ${activeTab === idx
+              className={`py-2.5 sm:py-3 px-3 sm:px-3.5 font-semibold text-xs sm:text-sm whitespace-nowrap border-b-2 transition-all flex items-center gap-1.5 shrink-0 ${activeTab === idx
                 ? isReview
                   ? 'border-emerald-600 text-emerald-700 bg-emerald-50/50 rounded-t-xl'
                   : 'border-blue-600 text-blue-700 bg-blue-50/40 rounded-t-xl'
@@ -632,7 +638,7 @@ export default function MonthlyReportForm() {
       </div>
 
       {/* Tab Body */}
-      <div className="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/80 shadow-sm space-y-6">
+      <div className="bg-white p-4 sm:p-6 lg:p-7 rounded-2xl border border-slate-200/80 shadow-sm space-y-5 sm:space-y-6">
         {loading ? (
           <div className="p-12 text-center text-slate-500">Loading form data...</div>
         ) : (
@@ -1078,8 +1084,8 @@ export default function MonthlyReportForm() {
                 {!isLocked && (
                   <form onSubmit={handleAddStudent} className="p-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-4">
                     <h4 className="font-semibold text-slate-700 text-sm">Add New Student Prescription</h4>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      <div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                      <div className="sm:col-span-2 md:col-span-1">
                         <label className="block text-xs font-medium text-slate-600 mb-1">Student Full Name</label>
                         <input
                           type="text"
@@ -1087,7 +1093,7 @@ export default function MonthlyReportForm() {
                           value={newStudent.studentName}
                           onChange={(e) => setNewStudent({ ...newStudent, studentName: e.target.value })}
                           placeholder="e.g. Bhagyashree Dahikar"
-                          className="w-full px-3 py-1.5 border rounded-lg text-xs"
+                          className="w-full px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
                       <div>
@@ -1097,33 +1103,36 @@ export default function MonthlyReportForm() {
                           value={newStudent.studentClass}
                           onChange={(e) => setNewStudent({ ...newStudent, studentClass: e.target.value })}
                           placeholder="e.g. 5th"
-                          className="w-full px-3 py-1.5 border rounded-lg text-xs"
+                          className="w-full px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1">Age</label>
-                        <input
-                          type="number"
-                          value={newStudent.age}
-                          onChange={(e) => setNewStudent({ ...newStudent, age: e.target.value })}
-                          placeholder="e.g. 11"
-                          className="w-full px-3 py-1.5 border rounded-lg text-xs"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1">Gender</label>
-                        <select
-                          value={newStudent.gender}
-                          onChange={(e) => setNewStudent({ ...newStudent, gender: e.target.value })}
-                          className="w-full px-3 py-1.5 border rounded-lg text-xs"
-                        >
-                          <option value="M">Male (M)</option>
-                          <option value="F">Female (F)</option>
-                        </select>
+                      <div className="grid grid-cols-2 gap-3 sm:contents">
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">Age</label>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={newStudent.age}
+                            onChange={(e) => setNewStudent({ ...newStudent, age: e.target.value })}
+                            placeholder="e.g. 11"
+                            className="w-full px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-slate-600 mb-1">Gender</label>
+                          <select
+                            value={newStudent.gender}
+                            onChange={(e) => setNewStudent({ ...newStudent, gender: e.target.value })}
+                            className="w-full px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
+                          >
+                            <option value="M">Male (M)</option>
+                            <option value="F">Female (F)</option>
+                          </select>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-xs font-medium text-slate-600 mb-1">School / Anganwadi Name</label>
                         <input
@@ -1131,39 +1140,64 @@ export default function MonthlyReportForm() {
                           value={newStudent.schoolName}
                           onChange={(e) => setNewStudent({ ...newStudent, schoolName: e.target.value })}
                           placeholder="e.g. Z.P. School"
-                          className="w-full px-3 py-1.5 border rounded-lg text-xs"
+                          className="w-full px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-slate-600 mb-1">Guardian Contact</label>
                         <input
                           type="text"
+                          inputMode="tel"
                           value={newStudent.guardianContact}
                           onChange={(e) => setNewStudent({ ...newStudent, guardianContact: e.target.value })}
                           placeholder="Mobile number or village"
-                          className="w-full px-3 py-1.5 border rounded-lg text-xs"
+                          className="w-full px-3 py-2 sm:py-1.5 bg-white border border-slate-300 rounded-lg text-base sm:text-xs outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 pt-2">
-                      <div className="p-3 bg-white border rounded-lg space-y-2">
-                        <span className="text-xs font-bold text-slate-700">Right Eye</span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-1">
+                      <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-2">
+                        <span className="block text-xs font-bold text-slate-700">Right Eye (OD)</span>
                         <div className="grid grid-cols-4 gap-2">
-                          <input type="text" placeholder="SPH" value={newStudent.rightSph} onChange={(e) => setNewStudent({ ...newStudent, rightSph: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
-                          <input type="text" placeholder="CYL" value={newStudent.rightCyl} onChange={(e) => setNewStudent({ ...newStudent, rightCyl: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
-                          <input type="text" placeholder="AXIS" value={newStudent.rightAxis} onChange={(e) => setNewStudent({ ...newStudent, rightAxis: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
-                          <input type="text" placeholder="V/A" value={newStudent.rightVa} onChange={(e) => setNewStudent({ ...newStudent, rightVa: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">SPH</span>
+                            <input type="text" placeholder="0.0" value={newStudent.rightSph} onChange={(e) => setNewStudent({ ...newStudent, rightSph: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">CYL</span>
+                            <input type="text" placeholder="0.0" value={newStudent.rightCyl} onChange={(e) => setNewStudent({ ...newStudent, rightCyl: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">AXIS</span>
+                            <input type="text" placeholder="0" inputMode="numeric" value={newStudent.rightAxis} onChange={(e) => setNewStudent({ ...newStudent, rightAxis: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">V/A</span>
+                            <input type="text" placeholder="6/6" value={newStudent.rightVa} onChange={(e) => setNewStudent({ ...newStudent, rightVa: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
                         </div>
                       </div>
 
-                      <div className="p-3 bg-white border rounded-lg space-y-2">
-                        <span className="text-xs font-bold text-slate-700">Left Eye</span>
+                      <div className="p-3 bg-white border border-slate-200 rounded-xl space-y-2">
+                        <span className="block text-xs font-bold text-slate-700">Left Eye (OS)</span>
                         <div className="grid grid-cols-4 gap-2">
-                          <input type="text" placeholder="SPH" value={newStudent.leftSph} onChange={(e) => setNewStudent({ ...newStudent, leftSph: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
-                          <input type="text" placeholder="CYL" value={newStudent.leftCyl} onChange={(e) => setNewStudent({ ...newStudent, leftCyl: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
-                          <input type="text" placeholder="AXIS" value={newStudent.leftAxis} onChange={(e) => setNewStudent({ ...newStudent, leftAxis: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
-                          <input type="text" placeholder="V/A" value={newStudent.leftVa} onChange={(e) => setNewStudent({ ...newStudent, leftVa: e.target.value })} className="px-2 py-1 border rounded text-xs text-center" />
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">SPH</span>
+                            <input type="text" placeholder="0.0" value={newStudent.leftSph} onChange={(e) => setNewStudent({ ...newStudent, leftSph: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">CYL</span>
+                            <input type="text" placeholder="0.0" value={newStudent.leftCyl} onChange={(e) => setNewStudent({ ...newStudent, leftCyl: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">AXIS</span>
+                            <input type="text" placeholder="0" inputMode="numeric" value={newStudent.leftAxis} onChange={(e) => setNewStudent({ ...newStudent, leftAxis: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-semibold text-slate-400 text-center mb-0.5">V/A</span>
+                            <input type="text" placeholder="6/6" value={newStudent.leftVa} onChange={(e) => setNewStudent({ ...newStudent, leftVa: e.target.value })} className="w-full px-1.5 py-2 sm:py-1 border border-slate-300 rounded-lg text-base sm:text-xs text-center outline-none focus:ring-2 focus:ring-blue-500" />
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1171,16 +1205,59 @@ export default function MonthlyReportForm() {
                     <div className="flex justify-end pt-1">
                       <button
                         type="submit"
-                        className="px-4 py-2 bg-slate-800 text-white rounded-lg text-xs font-medium flex items-center gap-1.5 hover:bg-slate-900"
+                        className="w-full sm:w-auto px-4 py-2.5 sm:py-2 bg-slate-800 text-white rounded-xl sm:rounded-lg text-sm sm:text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-900"
                       >
-                        <Plus size={14} /> Add Record
+                        <Plus size={15} /> Add Record
                       </button>
                     </div>
                   </form>
                 )}
 
-                {/* Students Table */}
-                <div className="overflow-x-auto">
+                {/* Students Mobile Cards */}
+                <div className="md:hidden space-y-3">
+                  {students.map((s, idx) => (
+                    <div key={s.id || idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-800 text-sm truncate">
+                            {idx + 1}. {s.studentName}
+                          </p>
+                          <p className="text-slate-500">
+                            {s.studentClass ? `Class ${s.studentClass} • ` : ''}{s.age} yrs / {s.gender}
+                          </p>
+                        </div>
+                        {!isLocked && (
+                          <button
+                            onClick={() => handleDeleteStudent(s.id)}
+                            aria-label="Delete student record"
+                            className="p-2 -mr-1 -mt-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg shrink-0"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+                      </div>
+                      {(s.schoolName || s.guardianContact) && (
+                        <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-slate-600">
+                          {s.schoolName && <span>School: <strong className="text-slate-700">{s.schoolName}</strong></span>}
+                          {s.guardianContact && <span>Contact: <strong className="text-slate-700">{s.guardianContact}</strong></span>}
+                        </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-200/80">
+                        <div className="bg-white p-2 rounded-lg border border-slate-200/70">
+                          <span className="block text-[10px] font-bold text-slate-400 uppercase">Right Eye</span>
+                          <span className="font-mono font-semibold text-slate-800">{s.rightSph}/{s.rightCyl}/{s.rightAxis}/{s.rightVa}</span>
+                        </div>
+                        <div className="bg-white p-2 rounded-lg border border-slate-200/70">
+                          <span className="block text-[10px] font-bold text-slate-400 uppercase">Left Eye</span>
+                          <span className="font-mono font-semibold text-slate-800">{s.leftSph}/{s.leftCyl}/{s.leftAxis}/{s.leftVa}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Students Table (Desktop) */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-slate-50 uppercase text-slate-500">
                       <tr>
@@ -1356,13 +1433,13 @@ export default function MonthlyReportForm() {
             )}
 
             {/* Bottom Actions Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-5 border-t border-slate-200 gap-3">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between pt-5 border-t border-slate-200 gap-3">
               <div>
                 {activeTab > 0 && (
                   <button
                     type="button"
                     onClick={() => setActiveTab((prev) => Math.max(0, prev - 1))}
-                    className="px-3.5 py-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-colors"
+                    className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl text-sm sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <ArrowLeft size={16} /> Previous Sheet
                   </button>
@@ -1370,7 +1447,7 @@ export default function MonthlyReportForm() {
               </div>
 
               {!isLocked ? (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                   {/* On data entry tabs (0 to 4), provide Save Draft and Save & Next */}
                   {activeTab < 5 ? (
                     <>
@@ -1378,7 +1455,7 @@ export default function MonthlyReportForm() {
                         type="button"
                         onClick={handleSaveDraft}
                         disabled={saving}
-                        className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl flex items-center gap-1.5 transition-colors"
+                        className="px-4 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm sm:text-sm font-semibold rounded-xl flex items-center justify-center gap-1.5 transition-colors"
                       >
                         <Save size={16} /> Save Draft
                       </button>
@@ -1387,7 +1464,7 @@ export default function MonthlyReportForm() {
                         type="button"
                         onClick={handleSaveAndNext}
                         disabled={saving}
-                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl flex items-center gap-2 shadow-sm transition-colors"
+                        className="px-5 py-3 sm:py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
                       >
                         <span>Save & Next</span>
                         <ArrowRight size={16} />
@@ -1399,14 +1476,14 @@ export default function MonthlyReportForm() {
                       type="button"
                       onClick={handleAttemptSubmit}
                       disabled={saving}
-                      className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-md transition-all"
+                      className="w-full sm:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 shadow-md transition-all"
                     >
                       <Lock size={16} /> Submit & Lock Entire Month
                     </button>
                   )}
                 </div>
               ) : (
-                <span className="text-xs text-slate-400 font-medium italic">
+                <span className="text-xs text-slate-400 font-medium italic text-center sm:text-left">
                   This report is locked. No further modifications allowed.
                 </span>
               )}
@@ -1422,7 +1499,7 @@ export default function MonthlyReportForm() {
             className="fixed inset-0 bg-black/60 transition-opacity backdrop-blur-xs"
             onClick={() => setValidationErrorModalOpen(false)}
           />
-          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-auto p-6 z-10 space-y-4 border border-slate-100">
+          <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90dvh] overflow-y-auto mx-auto p-5 sm:p-6 z-10 space-y-4 border border-slate-100">
             <div className="flex items-center gap-3 text-amber-600">
               <AlertCircle size={26} className="shrink-0" />
               <div>
