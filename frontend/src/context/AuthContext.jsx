@@ -1,24 +1,68 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { login as apiLogin } from '../services/api'
+import SessionExpiredModal from '../components/SessionExpiredModal'
 
 const AuthContext = createContext(null)
+
+function isTokenExpired(token) {
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) return true
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64))
+    if (!payload.exp) return false
+    return Date.now() >= payload.exp * 1000
+  } catch {
+    return true
+  }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [sessionExpired, setSessionExpired] = useState(null)
 
   // Restore session from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem('user')
+      const token = localStorage.getItem('token')
       if (stored) {
-        setUser(JSON.parse(stored))
+        const parsed = JSON.parse(stored)
+        setUser(parsed)
+        if (!token || isTokenExpired(token)) {
+          setSessionExpired({
+            status: 401,
+            message:
+              'Your session has expired. Please log out and log in again to continue.',
+          })
+        }
       }
     } catch {
       localStorage.removeItem('user')
       localStorage.removeItem('token')
     } finally {
       setLoading(false)
+    }
+  }, [])
+
+  // Listen for 401/403 session expiration events from Axios interceptor
+  useEffect(() => {
+    const handleSessionExpired = (event) => {
+      setSessionExpired((prev) => {
+        if (prev) return prev
+        return {
+          status: event.detail?.status,
+          message:
+            event.detail?.message ||
+            'Your session has expired. Please log out and log in again to continue.',
+        }
+      })
+    }
+
+    window.addEventListener('auth:session-expired', handleSessionExpired)
+    return () => {
+      window.removeEventListener('auth:session-expired', handleSessionExpired)
     }
   }, [])
 
@@ -35,6 +79,7 @@ export function AuthProvider({ children }) {
     }
     localStorage.setItem('token', data.token)
     localStorage.setItem('user', JSON.stringify(userData))
+    setSessionExpired(null)
     setUser(userData)
     return userData
   }
@@ -48,11 +93,12 @@ export function AuthProvider({ children }) {
     })
   }
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
+    setSessionExpired(null)
     setUser(null)
-  }
+  }, [])
 
   const isAuthenticated = !!user
   const isSenior = user?.role === 'SENIOR'
@@ -70,6 +116,12 @@ export function AuthProvider({ children }) {
       }}
     >
       {children}
+      <SessionExpiredModal
+        open={!!sessionExpired && !!user}
+        status={sessionExpired?.status}
+        message={sessionExpired?.message}
+        onConfirm={logout}
+      />
     </AuthContext.Provider>
   )
 }

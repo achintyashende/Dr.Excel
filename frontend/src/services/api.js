@@ -16,14 +16,29 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-// Response interceptor — redirect on 401
+// Response interceptor — notify app when session expires or access is denied
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
-      window.location.href = '/login'
+    const status = error.response?.status
+    const url = error.config?.url || ''
+    const isAuthEndpoint =
+      url.includes('/auth/login') || url.includes('/auth/change-password')
+
+    if (!isAuthEndpoint && (status === 401 || status === 403)) {
+      const hasToken = !!localStorage.getItem('token')
+      if (hasToken) {
+        const message =
+          status === 401
+            ? 'Your session has expired. Please log out and log in again to continue.'
+            : error.response?.data?.message ||
+              'Your session may have expired or access was denied (403). Please log out and log in again.'
+        window.dispatchEvent(
+          new CustomEvent('auth:session-expired', {
+            detail: { status, message },
+          })
+        )
+      }
     }
     return Promise.reject(error)
   }

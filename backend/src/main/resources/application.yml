@@ -17,7 +17,7 @@ spring:
 app:
   jwt:
     secret: ${APP_JWT_SECRET:ThisIsAVeryLongSecretKeyForJWTSigningThatMustBeAtLeast256BitsLongForHS256Algorithm}
-    expiration-ms: 86400000
+    expiration-ms: 604800000 # 7 days
 
 server:
   port: ${SERVER_PORT:8080}

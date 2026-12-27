@@ -17,7 +17,7 @@ public class JwtUtils {
     @Value("${app.jwt.secret:ThisIsAVeryLongSecretKeyForJWTSigningThatMustBeAtLeast256BitsLongForHS256Algorithm}")
     private String jwtSecret;
 
-    @Value("${app.jwt.expiration-ms:86400000}")
+    @Value("${app.jwt.expiration-ms:604800000}")
     private long jwtExpirationMs;
 
     private SecretKey getSigningKey() {
