@@ -168,4 +168,30 @@ class ExcelExportServiceTest {
             assertEquals(0.0, row7.getCell(9).getNumericCellValue());
         }
     }
+
+    @Test
+    void testSheets1And2HaveNoTrailingEmptyRows() throws Exception {
+        ReportingPeriod period = ReportingPeriod.builder()
+                .id(2L)
+                .month(11)
+                .year(2026)
+                .status(ReportingPeriod.PeriodStatus.OPEN)
+                .build();
+
+        when(reportingPeriodRepository.findByMonthAndYear(11, 2026)).thenReturn(Optional.of(period));
+        when(doctorRepository.findAllByOrderByDisplayOrder()).thenReturn(List.of());
+
+        byte[] bytes = excelExportService.generateWorkbook(11, 2026);
+        try (Workbook wb = WorkbookFactory.create(new ByteArrayInputStream(bytes))) {
+            Sheet sheet1 = wb.getSheet("1) 40+ PATIENTS");
+            assertNotNull(sheet1);
+            assertEquals(30, sheet1.getLastRowNum()); // 31 rows (index 0..30)
+            assertEquals("SUM(C6:C30)", sheet1.getRow(30).getCell(2).getCellFormula());
+
+            Sheet sheet2 = wb.getSheet("2) OPD REPORT");
+            assertNotNull(sheet2);
+            assertEquals(30, sheet2.getLastRowNum()); // 31 rows (index 0..30)
+            assertEquals("SUM(C6:C30)", sheet2.getRow(30).getCell(2).getCellFormula());
+        }
+    }
 }
